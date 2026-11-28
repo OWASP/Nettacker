@@ -38,6 +38,7 @@ These are the guidelines you need to keep in mind while contributing:
 * Please ensure that **all commits are signed** before submitting the PR
 * Use the automated checks: run `make pre-commit` and `make test`
 * Thoroughly test your code locally.
+* `make test-integration` scans vulnerable and patched containers for OpenSSH (10.3p1 and 10.3_p1-r2), Vite (6.2.2 and 6.2.4), and Struts (2.3.30 and 2.3.32). It needs Docker and is not part of `make test`.
 * When submitting new modules test them in your own lab VM. Where available, use a Docker image running the vulnerable software version targeted by the module to test the module.
 * Please attach screenshots demonstrating that the code works as intended (if applicable)
 * Be sure to add/update related documentation.
