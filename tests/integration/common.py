@@ -20,8 +20,11 @@ SCAN_TIMEOUT_SECONDS = 180
 
 
 def target_port(env_name: str, default: int) -> int:
-    """Host port published by docker compose, overridable for local conflicts."""
-    return int(os.environ.get(env_name, str(default)))
+    """Host port published by docker compose, overridable for local conflicts.
+
+    An unset or empty variable uses ``default``, matching Compose ``${VAR:-default}``.
+    """
+    return int(os.environ.get(env_name) or default)
 
 
 def wait_for_port(port: int, timeout: float = 90) -> None:
