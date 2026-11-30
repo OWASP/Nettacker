@@ -189,6 +189,7 @@ Use `--show-all-modules` for live metadata and check-specific details.
 | `crushftp_lastpatcheddate_scan` | Detects CrushFTP and estimates its last patched date from a published web asset. |
 | `cups_version_scan` | Queries the CUPS web interface, normally on port 631, and reports the detected version. |
 | `dir_scan` | Searches for common or interesting web directories. |
+| `django_debug_mode_scan` | Identifies if Django DEBUG mode is enabled. |
 | `drupal_modules_scan` | Enumerates popular modules installed on a Drupal site. |
 | `drupal_theme_scan` | Identifies themes installed on a Drupal site. |
 | `drupal_version_scan` | Identifies a Drupal installation and reports its version. |
@@ -296,6 +297,7 @@ environment.
 | `smartermail_cve_2026_24423_vuln` | Checks SmarterMail before build 9511 for CVE-2026-24423 unauthenticated command-execution exposure using a non-routable probe. |
 | `sonicwall_sslvpn_cve_2024_53704_vuln` | Sends a crafted `swap` cookie to the SonicWall SSL VPN client endpoint and checks for the launcher response associated with CVE-2024-53704. |
 | `splunk_cve_2026_20253_vuln` | Checks Splunk Enterprise's PostgreSQL sidecar service for CVE-2026-20253 unauthenticated auth-bypass via an invalid Basic Authorization header. |
+| `sshole_cve_2026_123158_vuln` | Checks OpenSSH on Alpine and similar systems for the CVE-2026-123158 (SSHole) password authentication bypass. |
 | `ssl_certificate_weak_signature_vuln` | Reports TLS certificates signed with weak or deprecated signature algorithms. |
 | `ssl_expired_certificate_vuln` | Reports TLS certificates that have expired or are not yet valid. |
 | `ssl_self_signed_certificate_vuln` | Reports TLS certificates whose issuer and subject indicate that they are self-signed. |
