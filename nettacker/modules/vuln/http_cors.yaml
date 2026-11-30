@@ -2,7 +2,7 @@ info:
   name: http_cors_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The Cross-Origin Resource Sharing (CORS) policy accepts untrusted origins. The target returns an attacker-controlled Origin value in the Access-Control-Allow-Origin header, which may let other websites read its responses.
   reference:
   profiles:
     - vuln

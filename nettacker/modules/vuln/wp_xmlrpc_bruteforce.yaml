@@ -2,7 +2,7 @@ info:
   name: wp_xmlrpc_bruteforce_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The WordPress XML-RPC interface (xmlrpc.php) accepts login attempts through the wp.getUsersBlogs method, which can be used to brute force user credentials.
   reference:
   profiles:
     - vuln

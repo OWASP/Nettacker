@@ -2,7 +2,7 @@ info:
   name: f5_cve_2020_5902_vuln
   author: OWASP Nettacker Team
   severity: 9
-  description:
+  description: CVE-2020-5902 - F5 BIG-IP Traffic Management User Interface (TMUI) allows an unauthenticated attacker to use path traversal to read files and execute commands on the system.
   reference:
   profiles:
     - vuln
