@@ -54,5 +54,5 @@ payloads:
               regex: "200"
               reverse: false
             content:
-              regex: '(?s)\A(?=.*SetupWizard)(?=.*ScreenConnect)'
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
               reverse: false

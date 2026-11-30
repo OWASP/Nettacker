@@ -75,7 +75,7 @@ def test_response_conditions_structure(step):
     conditions = response["conditions"]
     assert conditions["status_code"]["regex"] == "200"
     assert conditions["status_code"]["reverse"] is False
-    assert conditions["content"]["regex"] == r"(?s)\A(?=.*SetupWizard)(?=.*ScreenConnect)"
+    assert conditions["content"]["regex"] == r"(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)"
     assert conditions["content"]["reverse"] is False
 
 
@@ -85,16 +85,24 @@ def test_response_conditions_structure(step):
 
 
 def test_matches_standard_vulnerable_setup_wizard_response(step):
-    """Standard HTTP 200 response returned by unauthenticated exposed SetupWizard."""
+    """Standard HTTP 200 response returned by real ConnectWise ScreenConnect < 23.9.8.
+
+    The real ScreenConnect body contains 'ConnectWise' (in title/text) and 'SetupWizard'
+    (in CSS class 'ContentPanel SetupWizard' and form action). The word 'ScreenConnect'
+    does NOT appear in the body of real ScreenConnect instances; they use 'ConnectWise Control'.
+    This test reflects actual response content observed from the Docker-tested instance.
+    """
     body = """<!DOCTYPE html>
 <html>
 <head>
-    <title>ScreenConnect Setup Wizard</title>
+    <title>ConnectWise Control Remote Support Software</title>
 </head>
 <body>
-    <form method="post" action="SetupWizard.aspx" id="ctl00">
-        <h1>ConnectWise ScreenConnect Setup</h1>
-    </form>
+    <div class="ContentPanel SetupWizard">
+        <form method="post" action="SetupWizard.aspx" id="aspnetForm">
+            <p>Welcome to the ConnectWise Control Remote Support Software Setup Wizard.</p>
+        </form>
+    </div>
 </body>
 </html>"""
     response = {
@@ -108,10 +116,10 @@ def test_matches_standard_vulnerable_setup_wizard_response(step):
 def test_matches_vulnerable_response_with_varied_whitespace(step):
     """Vulnerable setup wizard response with varied whitespaces and attributes."""
     body = """<html>
-<head><title>Setup Wizard - ScreenConnect</title></head>
+<head><title>ConnectWise Control Setup Wizard</title></head>
 <body>
-<div class="SetupWizardContainer">
-  <span>Welcome to ScreenConnect Setup</span>
+<div class="ContentPanel SetupWizard">
+  <p>Welcome to ConnectWise ScreenConnect Setup.</p>
 </div>
 </body>
 </html>"""
@@ -141,12 +149,12 @@ def test_matches_vulnerable_response_with_varied_whitespace(step):
         (
             "403",
             {"content-type": "text/html; charset=utf-8"},
-            "<html><head><title>ScreenConnect Setup Wizard</title></head><body>Forbidden SetupWizard ScreenConnect</body></html>",
+            "<html><head><title>ConnectWise Control Setup Wizard</title></head><body>Forbidden SetupWizard ConnectWise</body></html>",
         ),
         (
             "500",
             {"content-type": "text/html"},
-            "<html><body>Internal error in SetupWizard for ScreenConnect</body></html>",
+            "<html><body>Internal error in SetupWizard for ConnectWise Control</body></html>",
         ),
         # 404 Not Found (ScreenConnect not installed or path disabled)
         (
@@ -166,13 +174,13 @@ def test_matches_vulnerable_response_with_varied_whitespace(step):
             {"content-type": "text/html; charset=utf-8"},
             "<html><head><title>Welcome</title></head><body>Default Web Page</body></html>",
         ),
-        # 200 OK mentioning ScreenConnect only (missing SetupWizard)
+        # 200 OK mentioning ConnectWise only (missing SetupWizard)
         (
             "200",
             {"content-type": "text/html"},
-            "<html><head><title>ScreenConnect Login</title></head><body>Please enter your credentials</body></html>",
+            "<html><head><title>ConnectWise Control Login</title></head><body>Please enter your credentials</body></html>",
         ),
-        # 200 OK mentioning SetupWizard only (missing ScreenConnect)
+        # 200 OK mentioning SetupWizard only (missing ConnectWise)
         (
             "200",
             {"content-type": "text/html"},
