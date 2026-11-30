@@ -296,3 +296,90 @@ def test_yaml_schema_and_regex_valid(yaml_file):
 
     for regex in regexes:
         assert is_valid_regex(regex), f"Invalid regex in {yaml_file}: `{regex}`"
+
+
+WEB_TECHNOLOGIES_YAML = "nettacker/modules/scan/web_technologies.yaml"
+
+
+@pytest.fixture(scope="module")
+def web_technologies_data():
+    """Load the web_technologies_scan module YAML once for regression tests."""
+    return load_yaml(WEB_TECHNOLOGIES_YAML)
+
+
+def _get_iterative_header_regex(data: dict, technology: str, header_name: str) -> str:
+    """Return the configured header regex for a technology in web_technologies.yaml."""
+    conditions = data["payloads"][0]["steps"][0]["response"]["conditions"]
+    matches = conditions["iterative_response_match"]
+    return matches[technology]["response"]["conditions"]["headers"][header_name]["regex"]
+
+
+def test_web_technologies_no_wappalyzer_metadata(web_technologies_data):
+    """Ensure web_technologies.yaml regexes contain no leftover Wappalyzer metadata suffixes."""
+    http_payloads = [
+        p for p in web_technologies_data.get("payloads", []) if p.get("library") == "http"
+    ]
+    regexes = extract_http_regexes(http_payloads)
+
+    for regex in regexes:
+        assert r"\;version:" not in regex and r"\;confidence:" not in regex, (
+            f"Leftover Wappalyzer metadata in {WEB_TECHNOLOGIES_YAML}: `{regex}`"
+        )
+
+
+@pytest.mark.parametrize(
+    ("technology", "header_name", "sample"),
+    [
+        ("Nginx", "Server", "nginx/1.25.0"),
+        ("CppCMS", "X-Powered-By", "CppCMS/1.2.1"),
+    ],
+)
+def test_web_technologies_fingerprint_regex_matches(
+    web_technologies_data, technology, header_name, sample
+):
+    """Verify real-world header samples match Nginx and CppCMS patterns loaded from YAML."""
+    regex = _get_iterative_header_regex(web_technologies_data, technology, header_name)
+    assert re.search(regex, sample) is not None, (
+        f"{technology} {header_name} regex `{regex}` failed to match `{sample}`"
+    )
+
+
+@pytest.mark.parametrize(
+    ("technology", "matching_cookie"),
+    [
+        ("ElasticSuite", "STVID=123; Path=/"),
+        ("Magento", "frontend=abc123; HttpOnly"),
+        ("Service Provider Pro", "spp_session=xyz; Path=/"),
+        ("Snowplow Analytics", "sp=uuid-123; Path=/"),
+    ],
+)
+def test_web_technologies_set_cookie_no_empty_branch(
+    web_technologies_data, technology, matching_cookie
+):
+    """Guard stripped Set-Cookie regexes against trailing '|' empty-branch false positives."""
+    regex = _get_iterative_header_regex(web_technologies_data, technology, "Set-Cookie")
+    assert re.search(regex, matching_cookie) is not None
+    assert re.search(regex, "sessionid=abc123; Path=/") is None, (
+        f"{technology} Set-Cookie regex `{regex}` falsely matched unrelated cookie"
+    )
+
+
+@pytest.mark.parametrize(
+    ("technology", "header_name"),
+    [
+        ("Shopify", "x-shopid"),
+        ("Shopify", "x-shopify-stage"),
+        ("Shopware", "sw-invalidation-states"),
+        ("Shopware", "sw-version-id"),
+        ("Tebex", "tb-cache-country"),
+        ("Tebex", "tb-cache-group"),
+        ("Tebex", "tb-node"),
+    ],
+)
+def test_web_technologies_header_presence_regex_is_valid_string(
+    web_technologies_data, technology, header_name
+):
+    """Ensure header-presence-only patterns remain empty strings rather than YAML None."""
+    regex = _get_iterative_header_regex(web_technologies_data, technology, header_name)
+    assert isinstance(regex, str) and regex == ""
+    assert is_valid_regex(regex)
