@@ -11,6 +11,7 @@ from nettacker.core.graph import (
     build_text_table,
     create_compare_report,
     create_compare_text_table,
+    create_dd_specific_json,
     create_report,
 )
 
@@ -337,3 +338,29 @@ def test_create_report_with_graph_name(
                 }
             ],
         )
+
+
+@pytest.mark.parametrize(
+    "stored_date",
+    [
+        # SQLite keeps microseconds, so str(datetime) has a fractional part.
+        "2026-11-30 13:33:21.123456",
+        # MySQL DATETIME (no fsp) drops fractional seconds, and str(datetime)
+        # omits them whenever microsecond == 0 on any backend.
+        "2026-11-30 13:33:21",
+    ],
+)
+def test_create_dd_specific_json_accepts_dates_with_and_without_microseconds(stored_date):
+    scan_log = {
+        "module_name": "port_scan",
+        "date": stored_date,
+        "port": 80,
+        "event": "event",
+        "json_event": "{}",
+        "target": "127.0.0.1",
+        "scan_id": "scan-id",
+    }
+
+    findings = json.loads(create_dd_specific_json([scan_log]))["findings"]
+
+    assert findings[0]["date"] == "11/30/2026"
