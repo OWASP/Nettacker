@@ -13,6 +13,7 @@ from pathlib import Path
 from threading import Thread
 from types import SimpleNamespace
 
+import netaddr
 from flask import Flask, Response, abort, jsonify, make_response, render_template
 from flask import request as flask_request
 from itsdangerous import BadData, URLSafeTimedSerializer
@@ -141,11 +142,13 @@ def limit_remote_addr():
         None if it's in whitelist otherwise abort(403)
     """
     # IP Limitation
-    if app.config["OWASP_NETTACKER_CONFIG"]["api_client_whitelisted_ips"]:
-        if (
-            flask_request.remote_addr
-            not in app.config["OWASP_NETTACKER_CONFIG"]["api_client_whitelisted_ips"]
-        ):
+    whitelisted_ips = app.config["OWASP_NETTACKER_CONFIG"]["api_client_whitelisted_ips"]
+    if whitelisted_ips:
+        try:
+            client_ip = netaddr.IPAddress(flask_request.remote_addr)
+        except (netaddr.AddrFormatError, TypeError, ValueError):
+            abort(403, _("unauthorized_IP"))
+        if client_ip not in whitelisted_ips:
             abort(403, _("unauthorized_IP"))
     return
 

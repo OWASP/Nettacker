@@ -2,13 +2,13 @@ import json
 import sys
 from argparse import ArgumentParser
 
+import netaddr
 import yaml
 
 from nettacker import all_module_severity_and_desc
 from nettacker.config import Config, version_info
 from nettacker.core.die import die_failure, die_success
 from nettacker.core.ip import (
-    generate_ip_range,
     is_ipv4_cidr,
     is_ipv4_range,
     is_ipv6_cidr,
@@ -582,22 +582,29 @@ class ArgParser(ArgumentParser):
                 die_failure(_("cannot_run_api_server"))
             from nettacker.api.engine import start_api_server
 
-            if isinstance(options.api_client_whitelisted_ips, str):
-                whitelisted_ips = []
-                for ip in options.api_client_whitelisted_ips.split(","):
-                    ip = ip.strip()
-                    if is_single_ipv4(ip) or is_single_ipv6(ip):
-                        whitelisted_ips.append(ip)
-                    elif (
-                        is_ipv4_range(ip)
-                        or is_ipv6_range(ip)
-                        or is_ipv4_cidr(ip)
-                        or is_ipv6_cidr(ip)
-                    ):
-                        whitelisted_ips += generate_ip_range(ip)
-                    else:
-                        die_failure(_("invalid_whitelist_ip").format(ip))
-                options.api_client_whitelisted_ips = whitelisted_ips
+            # Keep the whitelist as an IPSet instead of expanding every address:
+            # an IPv6 /64 would never finish expanding, and IPSet matches
+            # addresses by value rather than by spelling.
+            whitelist_entries = options.api_client_whitelisted_ips
+            if isinstance(whitelist_entries, str):
+                whitelist_entries = whitelist_entries.split(",")
+            whitelisted_ips = netaddr.IPSet()
+            for ip in whitelist_entries:
+                ip = ip.strip()
+                # single addresses and CIDR blocks
+                if (
+                    is_single_ipv4(ip)
+                    or is_single_ipv6(ip)
+                    or is_ipv4_range(ip)
+                    or is_ipv6_cidr(ip)
+                ):
+                    whitelisted_ips.add(ip)
+                # start-end ranges
+                elif is_ipv4_cidr(ip) or is_ipv6_range(ip):
+                    whitelisted_ips.update(netaddr.IPRange(*ip.split("-")).cidrs())
+                else:
+                    die_failure(_("invalid_whitelist_ip").format(ip))
+            options.api_client_whitelisted_ips = whitelisted_ips
             start_api_server(options)
 
         # Check the target(s)
