@@ -1,8 +1,10 @@
 import sys
 from unittest.mock import patch
 
+import netaddr
 import pytest
 
+from nettacker.config import Config
 from nettacker.core.arg_parser import ArgParser
 
 
@@ -56,14 +58,15 @@ def test_invalid_whitelist_error_names_entry(start_api):
     assert "'bad'" in die.call_args.args[0]
 
 
-def test_valid_whitelist_is_expanded(start_api):
+def test_valid_whitelist_is_parsed(start_api):
     parse(
         "--api-client-whitelisted-ips",
         "192.0.2.1, 192.0.2.4-192.0.2.6,192.0.2.8/31,2001:db8::1,2001:db8::a-2001:db8::b",
     )
 
     start_api.assert_called_once()
-    assert start_api.call_args.args[0].api_client_whitelisted_ips == [
+    whitelist = start_api.call_args.args[0].api_client_whitelisted_ips
+    assert sorted(str(ip) for ip in whitelist) == [
         "192.0.2.1",
         "192.0.2.4",
         "192.0.2.5",
@@ -76,8 +79,43 @@ def test_valid_whitelist_is_expanded(start_api):
     ]
 
 
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "2001:DB8::1",
+        "2001:db8:0:0:0:0:0:1",
+        "2001:0db8:0000:0000:0000:0000:0000:0001",
+    ],
+)
+def test_whitelist_matches_ipv6_regardless_of_spelling(start_api, entry):
+    # Werkzeug reports clients in compressed lowercase form.
+    parse("--api-client-whitelisted-ips", entry)
+
+    whitelist = start_api.call_args.args[0].api_client_whitelisted_ips
+    assert netaddr.IPAddress("2001:db8::1") in whitelist
+
+
+def test_whitelist_keeps_large_networks_unexpanded(start_api):
+    # Expanding these address by address would never finish for the IPv6 /64.
+    parse("--api-client-whitelisted-ips", "10.0.0.0/8,fd00::/64")
+
+    whitelist = start_api.call_args.args[0].api_client_whitelisted_ips
+    assert whitelist == netaddr.IPSet(["10.0.0.0/8", "fd00::/64"])
+    assert netaddr.IPAddress("10.255.255.254") in whitelist
+    assert netaddr.IPAddress("fd00::ffff:ffff:ffff:fffe") in whitelist
+    assert netaddr.IPAddress("11.0.0.1") not in whitelist
+
+
+def test_whitelist_from_config_list_is_parsed(start_api):
+    with patch.object(Config.api, "api_client_whitelisted_ips", ["192.0.2.0/30", "2001:db8::1"]):
+        parse()
+
+    whitelist = start_api.call_args.args[0].api_client_whitelisted_ips
+    assert whitelist == netaddr.IPSet(["192.0.2.0/30", "2001:db8::1"])
+
+
 def test_omitted_whitelist_stays_unrestricted(start_api):
     parse()
 
     start_api.assert_called_once()
-    assert start_api.call_args.args[0].api_client_whitelisted_ips == []
+    assert not start_api.call_args.args[0].api_client_whitelisted_ips
