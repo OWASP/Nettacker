@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from argparse import ArgumentParser
 
@@ -731,6 +732,9 @@ class ArgParser(ArgumentParser):
                 open(options.read_from_file).read().split("\n")
             except Exception:
                 die_failure(_("error_wordlist").format(options.read_from_file))
+            # Modules read wordlists relative to the payloads directory, so pin the
+            # user's path to the file that was just checked in the working directory.
+            options.read_from_file = os.path.abspath(options.read_from_file)
         # Check output file
         try:
             temp_file = open(options.report_path_filename, "w")
