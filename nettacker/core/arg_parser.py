@@ -209,8 +209,7 @@ class ArgParser(ArgumentParser):
         )
 
         # Exclude Module Name
-        exclude_modules = sorted(self.modules.keys())[:10]
-        exclude_modules.remove("all")
+        exclude_modules = [module for module in sorted(self.modules) if module != "all"][:10]
 
         # Method Options
         method_options = self.add_argument_group(_("Method"), _("scan_method_options"))
