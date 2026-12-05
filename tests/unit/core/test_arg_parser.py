@@ -1,9 +1,12 @@
+import os
 import sys
 from unittest.mock import patch
 
 import pytest
 
 from nettacker.core.arg_parser import ArgParser
+from nettacker.core.template import TemplateLoader
+from nettacker.core.utils.common import expand_module_steps
 
 
 class ApiStarted(Exception):
@@ -81,3 +84,33 @@ def test_omitted_whitelist_stays_unrestricted(start_api):
 
     start_api.assert_called_once()
     assert start_api.call_args.args[0].api_client_whitelisted_ips == []
+
+
+def test_relative_wordlist_is_used_by_modules(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mylist.txt").write_text("hunter2\nletmein")
+    argv = [
+        "nettacker",
+        "-i",
+        "127.0.0.1",
+        "-m",
+        "ssh_brute",
+        "--wordlist",
+        "mylist.txt",
+        "-o",
+        str(tmp_path / "report.json"),
+    ]
+    with patch.object(sys, "argv", argv):
+        wordlist = ArgParser().arguments.read_from_file
+
+    assert wordlist == os.path.realpath(tmp_path / "mylist.txt")
+
+    content = TemplateLoader(
+        "ssh_brute", {"read_from_file": wordlist, "target": "127.0.0.1"}
+    ).load()
+    steps = expand_module_steps(content["payloads"])[0]["steps"]
+
+    assert {sub_step["passwords"] for step in steps for sub_step in step} == {
+        "hunter2",
+        "letmein",
+    }
