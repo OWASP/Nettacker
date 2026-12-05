@@ -1,3 +1,4 @@
+import os
 import sys
 from unittest.mock import patch
 
@@ -102,7 +103,7 @@ def test_relative_wordlist_is_used_by_modules(tmp_path, monkeypatch):
     with patch.object(sys, "argv", argv):
         wordlist = ArgParser().arguments.read_from_file
 
-    assert wordlist == str(tmp_path / "mylist.txt")
+    assert wordlist == os.path.realpath(tmp_path / "mylist.txt")
 
     content = TemplateLoader(
         "ssh_brute", {"read_from_file": wordlist, "target": "127.0.0.1"}
