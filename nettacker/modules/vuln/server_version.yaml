@@ -2,7 +2,7 @@ info:
   name: server_version_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description: The Server response header discloses the version of the web server software, which can help an attacker find known vulnerabilities for it.
+  description: The Server response header appears to disclose the web server software and its version, which can help an attacker find known vulnerabilities for it.
   reference:
   profiles:
     - vuln
