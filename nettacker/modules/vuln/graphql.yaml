@@ -2,7 +2,7 @@ info:
   name: graphql_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The target appears to answer GraphQL introspection queries without authentication, which can expose the API schema to an attacker.
   reference:
   profiles:
     - vuln

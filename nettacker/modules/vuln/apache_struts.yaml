@@ -2,7 +2,7 @@ info:
   name: apache_struts_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: Apache Struts is vulnerable to OGNL injection through the Content-Type header in the Jakarta Multipart parser (CVE-2017-5638, S2-045), which allows an unauthenticated attacker to execute arbitrary code. The check injects an expression that adds a header to the response.
   reference:
   profiles:
     - vuln

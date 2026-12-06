@@ -2,7 +2,7 @@ info:
   name: msexchange_cve_2021_26855_vuln
   author: OWASP Nettacker Team
   severity: 9
-  description:
+  description: CVE-2021-26855 (ProxyLogon) - Microsoft Exchange Server is vulnerable to server-side request forgery (SSRF), which allows an unauthenticated attacker to send arbitrary HTTP requests and authenticate as the Exchange server.
   reference:
   profiles:
     - vuln
