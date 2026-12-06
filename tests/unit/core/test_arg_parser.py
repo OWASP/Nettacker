@@ -86,9 +86,8 @@ def test_omitted_whitelist_stays_unrestricted(start_api):
     assert start_api.call_args.args[0].api_client_whitelisted_ips == []
 
 
-def test_relative_wordlist_is_used_by_modules(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "mylist.txt").write_text("hunter2\nletmein")
+def parse_wordlist(wordlist, tmp_path):
+    """Run ArgParser for ssh_brute with the given --wordlist and return the stored path."""
     argv = [
         "nettacker",
         "-i",
@@ -96,21 +95,44 @@ def test_relative_wordlist_is_used_by_modules(tmp_path, monkeypatch):
         "-m",
         "ssh_brute",
         "--wordlist",
-        "mylist.txt",
+        wordlist,
         "-o",
         str(tmp_path / "report.json"),
     ]
     with patch.object(sys, "argv", argv):
-        wordlist = ArgParser().arguments.read_from_file
+        return ArgParser().arguments.read_from_file
 
-    assert wordlist == os.path.realpath(tmp_path / "mylist.txt")
 
+def wordlist_passwords(wordlist):
+    """Return the passwords ssh_brute expands from the given wordlist."""
     content = TemplateLoader(
         "ssh_brute", {"read_from_file": wordlist, "target": "127.0.0.1"}
     ).load()
     steps = expand_module_steps(content["payloads"])[0]["steps"]
+    return {sub_step["passwords"] for step in steps for sub_step in step}
 
-    assert {sub_step["passwords"] for step in steps for sub_step in step} == {
-        "hunter2",
-        "letmein",
-    }
+
+def test_relative_wordlist_is_used_by_modules(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mylist.txt").write_text("hunter2\nletmein")
+
+    wordlist = parse_wordlist("mylist.txt", tmp_path)
+
+    assert wordlist == os.path.realpath(tmp_path / "mylist.txt")
+    assert wordlist_passwords(wordlist) == {"hunter2", "letmein"}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows resolves '..' before symlinks")
+def test_symlinked_wordlist_keeps_the_checked_file(tmp_path, monkeypatch):
+    # work/link -> lists/sub, so work/link/../words.txt opens lists/words.txt.
+    # Normalizing the path without resolving the symlink would give work/words.txt.
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "lists" / "sub").mkdir(parents=True)
+    (tmp_path / "lists" / "words.txt").write_text("hunter2\nletmein")
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "link").symlink_to(tmp_path / "lists" / "sub")
+
+    wordlist = parse_wordlist("work/link/../words.txt", tmp_path)
+
+    assert wordlist == os.path.realpath(tmp_path / "lists" / "words.txt")
+    assert wordlist_passwords(wordlist) == {"hunter2", "letmein"}
