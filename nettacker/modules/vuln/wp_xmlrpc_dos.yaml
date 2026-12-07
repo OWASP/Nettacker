@@ -2,7 +2,7 @@ info:
   name: wp_xmlrpc_dos_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The WordPress XML-RPC endpoint (xmlrpc.php) may be reachable; the check reports any HTTP 200 response from that path. If XML-RPC is enabled, methods such as system.multicall can be abused to overload the server and cause a denial of service.
   reference:
   profiles:
     - vuln

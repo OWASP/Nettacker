@@ -2,7 +2,7 @@ info:
   name: http_options_enabled_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The server returned an Allow header in response to an HTTP OPTIONS request. The header lists the HTTP methods the server supports, which can help an attacker plan further attacks.
   reference:
   profiles:
     - vuln

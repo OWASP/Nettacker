@@ -11,6 +11,7 @@ from nettacker.core.graph import (
     build_text_table,
     create_compare_report,
     create_compare_text_table,
+    create_dd_specific_json,
     create_report,
 )
 
@@ -19,6 +20,28 @@ class DummyOptions:
     def __init__(self, scan_compare_id, compare_report_path_filename):
         self.scan_compare_id = scan_compare_id
         self.compare_report_path_filename = compare_report_path_filename
+
+
+def test_create_dd_report_handles_empty_module_description():
+    scan_logs = [
+        {
+            "module_name": "empty_description",
+            "date": "2026-11-25 10:00:00.000000",
+            "port": 80,
+            "event": "detected",
+            "json_event": "{}",
+            "target": "localhost",
+            "scan_id": "scan-id",
+        }
+    ]
+
+    with patch(
+        "nettacker.core.graph.all_module_severity_and_desc",
+        {"empty_description": {"severity": 3, "desc": None}},
+    ):
+        report = json.loads(create_dd_specific_json(scan_logs))
+
+    assert report["findings"][0]["description"] == ""
 
 
 @patch("nettacker.core.graph.importlib.import_module")

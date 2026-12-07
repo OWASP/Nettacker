@@ -273,6 +273,13 @@ def extract_socket_regexes(payloads):
 
 
 @pytest.mark.parametrize("yaml_file", list(get_yaml_files()))
+def test_yaml_description_is_not_empty(yaml_file):
+    description = load_yaml(yaml_file)["info"].get("description")
+
+    assert isinstance(description, str) and description.strip()
+
+
+@pytest.mark.parametrize("yaml_file", list(get_yaml_files()))
 def test_yaml_schema_and_regex_valid(yaml_file):
     data = load_yaml(yaml_file)
     payloads = data.get("payloads", [])

@@ -308,7 +308,7 @@ environment.
 | `teamcity_cve_2024_27198_vuln` | Checks JetBrains TeamCity before 2023.11.4 for CVE-2024-27198 authentication bypass. |
 | `tieline_cve_2021_35336_vuln` | Checks Tieline administration interfaces for CVE-2021-35336 exposure involving default credentials. |
 | `tjws_cve_2021_37573_vuln` | Checks Tiny Java Web Server for CVE-2021-37573 reflected cross-site scripting on error pages. |
-| `vbulletin_cve_2019_16759_vuln` | Probes vBulletin 5.x for CVE-2019-16759 by executing `id` through a widget template. |
+| `vbulletin_cve_2019_16759_vuln` | Probes vBulletin 5.x for CVE-2019-16759 and its CVE-2020-17496 bypass by executing `id` through the `widget_tabbedcontainer_tab_panel` template. |
 | `vite_cve_2025_31125_vuln` | Checks network-exposed Vite development servers for CVE-2025-31125 arbitrary file disclosure. |
 | `weblogic_cve_2020_14882_vuln` | Probes Oracle WebLogic Server for the CVE-2020-14882 Console authorization bypass by reaching `consolejndi.portal` unauthenticated through a path-traversal URL. |
 | `wordpress_core_cve_2026_63030_vuln` | Sends a crafted WordPress batch request and checks its multi-status response for CVE-2026-63030 REST API route confusion. |

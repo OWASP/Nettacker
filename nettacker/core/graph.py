@@ -137,7 +137,7 @@ def create_dd_specific_json(all_scan_logs):
 
         metadata = all_module_severity_and_desc.get(module_name, {})
         severity_raw = metadata.get("severity", 0)
-        description = metadata.get("desc", "")
+        description = metadata.get("desc") or ""
         if severity_raw >= 9:
             severity = severity_mapping[5]
         elif severity_raw >= 7:

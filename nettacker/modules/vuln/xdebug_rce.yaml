@@ -2,7 +2,7 @@ info:
   name: xdebug_rce_vuln
   author: OWASP Nettacker Team
   severity: 10
-  description:
+  description: The target sends an Xdebug 2.5.5 response header. Xdebug 2.5.5 and earlier allows an unauthenticated attacker to execute arbitrary PHP code through the eval command when remote debugging is enabled (CVE-2015-10141).
   reference:
   profiles:
     - vuln

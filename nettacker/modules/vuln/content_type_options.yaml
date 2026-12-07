@@ -2,7 +2,7 @@ info:
   name: content_type_options_vuln
   author: OWASP Nettacker Team
   severity: 2
-  description:
+  description: 'The X-Content-Type-Options header is sent with a value other than "nosniff", so browsers may still guess the content type of a response (MIME sniffing) instead of using the declared one.'
   reference:
   profiles:
     - vuln

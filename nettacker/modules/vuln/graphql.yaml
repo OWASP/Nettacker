@@ -2,7 +2,7 @@ info:
   name: graphql_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The target answered a GraphQL introspection query without authentication. A response with schema data means the API schema is exposed to an attacker; a response with only errors (for example, introspection disabled) needs manual confirmation.
   reference:
   profiles:
     - vuln

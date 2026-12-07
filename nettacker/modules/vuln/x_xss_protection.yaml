@@ -2,7 +2,7 @@ info:
   name: x_xss_protection_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: 'The X-XSS-Protection header is sent with a value other than "1; mode=block", so older browsers that support their built-in XSS filter may not block a page when a reflected cross-site scripting attack is detected.'
   reference:
   profiles:
     - vuln

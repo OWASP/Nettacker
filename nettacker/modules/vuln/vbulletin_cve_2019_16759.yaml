@@ -2,7 +2,7 @@ info:
   name: vbulletin_cve_2019_16759_vuln
   author: OWASP Nettacker Team
   severity: 9
-  description:
+  description: CVE-2019-16759 / CVE-2020-17496 - vBulletin allows an unauthenticated attacker to execute arbitrary commands through widget template rendering. CVE-2019-16759 (vBulletin 5.x through 5.5.4) used the widgetConfig[code] parameter; this check uses the subWidgets parameter of the widget_tabbedcontainer_tab_panel template, the bypass of that fix tracked as CVE-2020-17496 (vBulletin 5.5.4 through 5.6.2).
   reference:
   profiles:
     - vuln

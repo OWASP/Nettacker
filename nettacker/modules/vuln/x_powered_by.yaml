@@ -2,7 +2,7 @@ info:
   name: x_powered_by_vuln
   author: OWASP Nettacker Team
   severity: 3
-  description:
+  description: The X-Powered-By response header discloses the technology used by the web application, which can help an attacker find known vulnerabilities for it.
   reference:
   profiles:
     - vuln
