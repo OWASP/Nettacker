@@ -236,6 +236,7 @@ environment.
 | `aiohttp_cve_2024_23334_vuln` | Checks aiohttp static-file handling for CVE-2024-23334 directory traversal and arbitrary file read. |
 | `apache_cve_2021_41773_vuln` | Checks Apache HTTP Server 2.4.49 for CVE-2021-41773 path traversal and file disclosure. |
 | `apache_cve_2021_42013_vuln` | Probes Apache HTTP Server 2.4.50 for CVE-2021-42013 path traversal by attempting to read `/etc/passwd`. |
+| `apache_roller_cve_2026_129448_vuln` | Checks Apache Roller for CVE-2026-129448 insecure deserialization via XML-RPC |
 | `apache_ofbiz_cve_2024_38856_vuln` | Probes Apache OFBiz for CVE-2024-38856 by executing `id` through the exposed Groovy program endpoint. |
 | `apache_struts_vuln` | Probes Apache Struts for CVE-2017-5638 OGNL injection using a non-destructive response-header marker. |
 | `aviatrix_cve_2021_40870_vuln` | Tests Aviatrix Controller for CVE-2021-40870 by writing a PHP `phpinfo()` probe to `random_string1.php` and requesting it; the probe file may remain on a vulnerable target. |

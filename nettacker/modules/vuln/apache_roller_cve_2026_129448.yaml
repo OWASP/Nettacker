@@ -1,0 +1,58 @@
+info:
+  name: apache_roller_cve_2026_129448_vuln
+  author: OWASP Nettacker Team
+  severity: 9.8
+  description: >
+    Deserialization of Untrusted Data in Apache Roller versions 4.0.0 through 6.1.4 allows 
+    an unauthenticated remote attacker to execute arbitrary code. 
+    The XML-RPC endpoint accepts vendor extension types and deserializes them before authenticating
+    the requester. This module checks if deserialization is reachable by sending a serialized object 
+    whose class deliberately does not exist on the server. The exception thrown by the server when
+    failing to load the object and returned in the response, confirms the deserialization sink is 
+    reached and the class name represents a verification marker.
+  reference: 
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-129448
+    - https://github.com/advisories/GHSA-pxp4-phq9-fx2q
+    - https://tuxshin.com/article-apache-roller-xmlrpc-deserialization
+  profiles:
+    - vuln
+    - http
+    - critical_severity
+    - cve2026
+    - cve
+    - cisa_kev
+    - apache_roller
+
+payloads:
+  - library: http
+    steps:
+      - method: post
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+          Host: '{target}'
+          Content-Type: text/xml
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/{{paths}}"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              paths:
+                - roller-services/xmlrpc
+                - roller/roller-services/xmlrpc
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+        data: <?xml version="1.0"?><methodCall xmlns:ex="http://ws.apache.org/xmlrpc/namespaces/extensions"><methodName>nettacker</methodName><params><param><value><ex:serializable>rO0ABXNyABlOZXR0YWNrZXJfQ1ZFXzIwMjZfMTI5NDQ4AAAAAAAAAAECAAB4cA==</ex:serializable></value></param></params></methodCall>
+        response:
+          condition_type: and
+          conditions:
+            content:
+              regex: "Failed to load class for result object:\\s*Nettacker_CVE_2026_129448"
+              reverse: false
