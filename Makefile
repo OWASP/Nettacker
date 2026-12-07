@@ -1,4 +1,4 @@
-.PHONY: check package pre-commit test test-integration test-package test-unit
+.PHONY: check package pre-commit test test-integration test-integration-down test-integration-up test-package test-unit
 
 check: pre-commit test
 
@@ -11,9 +11,16 @@ pre-commit:
 
 test: test-unit test-package
 
-test-integration:
+test-integration: test-integration-up
+	poetry run pytest tests/integration --no-cov -o addopts= -n0; status=$$?; \
+	$(MAKE) test-integration-down || exit $$?; \
+	exit $$status
+
+test-integration-down:
+	docker compose -f tests/integration/docker-compose.yml down -v --remove-orphans
+
+test-integration-up:
 	docker compose -f tests/integration/docker-compose.yml up -d --build --wait
-	poetry run pytest tests/integration --no-cov -o addopts= -n0
 
 test-package: package
 	poetry run pytest tests/package --no-cov -o addopts=
