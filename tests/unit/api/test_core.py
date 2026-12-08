@@ -6,6 +6,7 @@ from flask import Flask, Request
 from werkzeug.exceptions import NotFound
 
 from nettacker.api.core import (
+    LANGUAGE_FLAGS,
     api_key_is_valid,
     get_file,
     get_value,
@@ -16,6 +17,7 @@ from nettacker.api.core import (
     scan_methods,
 )
 from nettacker.config import Config
+from nettacker.core.messages import get_languages
 
 
 @pytest.fixture
@@ -128,10 +130,23 @@ def test_scan_methods(mock_methods):
     assert "all" not in result
 
 
-@patch("nettacker.core.messages.get_languages", return_value=["en", "fr", "es", "de"])
+@patch("nettacker.api.core.get_languages", return_value=["en", "fr", "es", "de"])
 def test_languages_to_country(mock_langs):
     result = languages_to_country()
     assert "flag-icon-us" in result
     assert "flag-icon-fr" in result
     assert '<option selected id="en"' in result
     assert "flag-icon-es" in result
+
+
+@patch("nettacker.api.core.get_languages", return_value=["en", "xx"])
+def test_languages_to_country_without_flag(mock_langs):
+    result = languages_to_country()
+    assert 'id="xx"' in result
+    assert "flag-icon-us" in result
+
+
+def test_language_flags_cover_all_locales():
+    # a new file in nettacker/locale also needs an entry in LANGUAGE_FLAGS
+    missing = set(get_languages()) - LANGUAGE_FLAGS.keys()
+    assert not missing, f"no flag in LANGUAGE_FLAGS for {sorted(missing)}"
