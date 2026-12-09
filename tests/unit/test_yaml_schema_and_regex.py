@@ -65,7 +65,7 @@ HTTP_RESPONSE_SCHEMA = Schema(
 HTTP_STEP_SCHEMA = Schema(
     {
         "method": str,
-        "url": object,
+        "url": Or(str, [str], Schema({"nettacker_fuzzer": dict}, ignore_extra_keys=False)),
         Optional("headers"): Or(dict, [dict]),
         Optional("timeout"): int,
         Optional("allow_redirects"): bool,
