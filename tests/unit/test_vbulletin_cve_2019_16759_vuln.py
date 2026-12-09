@@ -1,5 +1,7 @@
 """Behavioural and regression tests for the vbulletin_cve_2019_16759_vuln module."""
 
+import re
+import time
 from pathlib import Path
 
 import pytest
@@ -84,6 +86,9 @@ def test_expand_module_steps_preserves_post_data_and_urls(loaded_module):
         "uid=0(root) gid=0(root) groups=0(root)",
         "uid=48(apache) gid=48(apache) groups=48(apache) context=system_u:system_r:httpd_t:s0",
         "uid=1000(ec2-user) gid=1000(ec2-user)",
+        "uid=12345 gid=12345 groups=12345",
+        "uid=12345 gid=12345(www-data)",
+        "uid=33(www-data) gid=12345",
     ],
 )
 def test_matches_id_command_output_on_http_200(step, body):
@@ -100,6 +105,8 @@ def test_matches_id_command_output_on_http_200(step, body):
         (200, "digital signature"),
         (200, '{"gid": "123"}'),
         (200, "gid"),
+        (200, "uid=1 gid=x"),
+        (200, "myuid=1 gid=1"),
         (200, ""),
         (403, "uid=33(www-data) gid=33(www-data) groups=33(www-data)"),
         (404, "uid=33(www-data) gid=33(www-data) groups=33(www-data)"),
@@ -115,3 +122,12 @@ def test_rejects_false_positives_and_non_200_responses(step, status_code, body):
 def test_rejects_missing_or_failed_response(step):
     assert response_conditions_matched(step, {}) == {}
     assert response_conditions_matched(step, None) == {}
+
+
+def test_hostile_repeated_uid_avoids_quadratic_backtracking(step):
+    """Repeated ``uid=1(`` without closing ``)`` must be rejected in linear time."""
+    content_regex = re.compile(step["response"]["conditions"]["content"]["regex"])
+    body = "uid=1(" * 16000  # 96 KiB
+    start = time.perf_counter()
+    assert content_regex.findall(body) == []
+    assert time.perf_counter() - start < 1.0

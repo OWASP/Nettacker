@@ -45,5 +45,5 @@ payloads:
               regex: '\A200\Z'
               reverse: false
             content:
-              regex: '\buid=\d+\([^)\r\n]+\)\s+gid=\d+\([^)\r\n]+\)'
+              regex: '\buid=\d+(?:\([^()\r\n]+\))?\s+gid=\d+(?:\([^()\r\n]+\))?'
               reverse: false
