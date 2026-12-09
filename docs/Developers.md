@@ -124,16 +124,14 @@ info: # this section is to store information about module
 
 payloads: # this section stores the payloads
   - library: http # the time of library, you can use multiple library if needed as an array
-    verify: false
-    timeout: 3
-    cert: ""
-    stream: false
-    proxies: ""
     steps:
       - method: get # type of request
+        timeout: 3 # seconds to wait for a response
         headers: # headers
           User-Agent: "{user_agent}" # this will be replaced by default user-agent or user input
-        URL: # URL is the input we want to fuzz
+        allow_redirects: false # don't follow redirects
+        ssl: false # don't verify the TLS certificate
+        url: # URL is the input we want to fuzz
           nettacker_fuzzer:
             input_format: "{{schema}}://{target}:{{ports}}/{{urls}}" # format of url
             prefix: ""
@@ -165,14 +163,14 @@ payloads: # this section stores the payloads
 
 ```
 
-The `http` protocol uses exactly the same inputs as the python `requests` library. if we want to convert the yaml code to python requests it will be:
+The `http` protocol sends each step with an `aiohttp` `ClientSession`. Every key in the step except `method` and `response` is passed to the request as a keyword argument, so the keys have to be `aiohttp` arguments (for example `ssl: false`, not `verify: false` like in `requests`). If we want to convert the yaml code to python it will be:
 
 ```python
-In [5]: import requests
+In [5]: import aiohttp
 
-In [6]: lib=requests
+In [6]: lib = aiohttp.ClientSession()
 
-In [7]: lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url", headers={'User-Agent': 'whatever'})
+In [7]: await lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url", headers={'User-Agent': 'whatever'})
 ```
 
 The inputs such as `ports` will be replaced by user input and 80,443 is just a default value to hold in case the user did not enter any ports. you can see all user inputs from `config.py`.
@@ -180,10 +178,10 @@ The inputs such as `ports` will be replaced by user input and 80,443 is just a d
 Any value that comes in an array in the YAML files will be treated as a loop and it will regenerate the request until all loops are finished.
 
 ```python
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
 ```
 
 or
@@ -191,27 +189,27 @@ or
 ```python
 dynamics: http, https, url1, url2 , url3, url4, port 80, port 443
 # https
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
 # http
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:80/url1", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:80/url2", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:80/url3", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:80/url4", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:80/url1", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:80/url2", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:80/url3", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:80/url4", headers={'User-Agent': 'whatever'})
 
 # https on 80
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:80/url1", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:80/url2", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:80/url3", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="https://www.owasp.org:80/url4", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:80/url1", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:80/url2", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:80/url3", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="https://www.owasp.org:80/url4", headers={'User-Agent': 'whatever'})
 
 # http on 443
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
-lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:443/url1", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:443/url2", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:443/url3", headers={'User-Agent': 'whatever'})
+lib.get(timeout=3, allow_redirects=False, ssl=False, url="http://www.owasp.org:443/url4", headers={'User-Agent': 'whatever'})
 
 
 ```
