@@ -7,7 +7,7 @@ try:
 except ImportError:
     apsw = None
 
-from sqlalchemy import create_engine
+from sqlalchemy import String, cast, create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
 from nettacker import logger
@@ -723,7 +723,7 @@ def last_host_logs(page):
                 "info": {
                     "module_name": [
                         _.module_name
-                        for _ in session.query(HostsLog)
+                        for _ in session.query(HostsLog.module_name)
                         .filter(HostsLog.target == host.target)
                         .group_by(HostsLog.module_name)
                         .all()
@@ -741,9 +741,9 @@ def last_host_logs(page):
                     ],
                 },
             }
-            for host in session.query(HostsLog)
+            for host in session.query(HostsLog.target)
             .group_by(HostsLog.target)
-            .order_by(HostsLog.id.desc())
+            .order_by(func.max(HostsLog.id).desc())
             .offset((page * 10) - 10)
             .limit(10)
         ]
@@ -1105,29 +1105,33 @@ def search_logs(page, query):
     else:
         try:
             for host in (
-                session.query(HostsLog)
+                session.query(HostsLog.target)
                 .filter(
                     (HostsLog.target.like("%" + str(query) + "%"))
-                    | (HostsLog.date.like("%" + str(query) + "%"))
+                    | (cast(HostsLog.date, String).like("%" + str(query) + "%"))
                     | (HostsLog.module_name.like("%" + str(query) + "%"))
                     | (HostsLog.port.like("%" + str(query) + "%"))
                     | (HostsLog.event.like("%" + str(query) + "%"))
                     | (HostsLog.scan_unique_id.like("%" + str(query) + "%"))
                 )
                 .group_by(HostsLog.target)
-                .order_by(HostsLog.id.desc())
+                .order_by(func.max(HostsLog.id).desc())
                 .offset((page * 10) - 10)
                 .limit(10)
             ):
-                for data in (
-                    session.query(HostsLog)
-                    .filter(HostsLog.target == str(host.target))
+                newest_ids = (
+                    select(func.max(HostsLog.id))
+                    .where(HostsLog.target == str(host.target))
                     .group_by(
                         HostsLog.module_name,
                         HostsLog.port,
                         HostsLog.scan_unique_id,
                         HostsLog.event,
                     )
+                )
+                for data in (
+                    session.query(HostsLog)
+                    .filter(HostsLog.id.in_(newest_ids))
                     .order_by(HostsLog.id.desc())
                     .all()
                 ):

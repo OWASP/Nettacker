@@ -1244,7 +1244,7 @@ class TestDatabase:
         data_mock.port = json.dumps({"port": 80})
         data_mock.event = json.dumps({"event": "open"})
         data_mock.json_event = json.dumps({"svc": "http"})
-        mock_session.query().filter().group_by().order_by().all.return_value = [data_mock]
+        mock_session.query().filter().order_by().all.return_value = [data_mock]
 
         result = search_logs(self.page, self.query)
         assert result[0]["target"] == "192.168.1.1"
