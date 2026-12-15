@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 import pytest
 
-from nettacker.core.lib.socket import SocketEngine, create_tcp_socket
+from nettacker.core.lib.socket import SocketEngine, SocketLibrary, create_tcp_socket
 
 
 class Responses:
@@ -193,3 +193,15 @@ class TestSocketMethod:
             substeps.tcp_connect_send_and_receive, responses.none
         )
         assert result == []
+
+
+def test_socket_icmp_timeout_returns_none_response_time():
+    lib = SocketLibrary()
+    with (
+        patch("nettacker.core.lib.socket.socket.socket") as mock_socket_cls,
+        patch("nettacker.core.lib.socket.socket.gethostbyname", return_value="127.0.0.1"),
+        patch("nettacker.core.lib.socket.select.select", return_value=([], [], [])),
+    ):
+        result = lib.socket_icmp("127.0.0.1", 1)
+        assert result == {"host": "127.0.0.1", "response_time": None, "ssl_flag": False}
+        mock_socket_cls.return_value.close.assert_called_once()
