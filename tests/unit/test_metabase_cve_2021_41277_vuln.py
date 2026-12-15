@@ -15,16 +15,8 @@ MODULE_PATH = (
     / "metabase_cve_2021_41277.yaml"
 )
 
-PASSWD = (
-    "root:x:0:0:root:/root:/bin/bash\n"
-    "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n"
-)
-WIN_INI = (
-    "; for 16-bit app support\n"
-    "[fonts]\n"
-    "[extensions]\n"
-    "[mci extensions]\n"
-)
+PASSWD = "root:x:0:0:root:/root:/bin/bash\n" "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n"
+WIN_INI = "; for 16-bit app support\n" "[fonts]\n" "[extensions]\n" "[mci extensions]\n"
 
 
 @pytest.fixture(scope="module")
@@ -34,11 +26,11 @@ def step():
 
 
 def resp(status, content):
-    
     return {"status_code": str(status), "content": content}
 
 
-# request structure 
+# request structure
+
 
 def test_targets_geojson_endpoint(step):
     fuzzer = step["url"]["nettacker_fuzzer"]
@@ -56,7 +48,8 @@ def test_covers_metabase_default_port(step):
     assert 3000 in step["url"]["nettacker_fuzzer"]["data"]["ports"]
 
 
-#response matching 
+# response matching
+
 
 def test_matches_linux_passwd(step):
     assert response_conditions_matched(step, resp(200, PASSWD))
@@ -77,8 +70,8 @@ def test_requires_status_200(step, status):
     [
         "",
         "<html><title>Metabase</title></html>",
-        '{"message":"Invalid URL"}',           
-        "root: no colon-delimited fields",     
+        '{"message":"Invalid URL"}',
+        "root: no colon-delimited fields",
         "nobody:x:65534:65534::/nonexistent:/bin/false",
     ],
 )
