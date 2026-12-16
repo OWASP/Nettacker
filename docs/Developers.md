@@ -10,6 +10,7 @@ ________
 
 - [Contribution Guidelines](#contribution-guidelines)
   - [Issue Approval Required](#issue-approval-required)
+  - [CVE Detection and Version Scanning](#cve-detection-and-version-scanning)
   - [AI Policy](#ai-policy)
 - [Roadmap](#roadmap)
 - [Creating Media and Educational Content](#creating-media-and-educational-content)
@@ -41,6 +42,24 @@ These are the guidelines you need to keep in mind while contributing:
 * When submitting new modules test them in your own lab VM. Where available, use a Docker image running the vulnerable software version targeted by the module to test the module.
 * Please attach screenshots demonstrating that the code works as intended (if applicable)
 * Be sure to add/update related documentation.
+
+## CVE Detection and Version Scanning
+
+**We do not accept CVE detection modules that rely solely on a product's reported version.**
+Even if the version falls within the affected range, a workaround or a web application
+firewall (WAF) rule may prevent exploitation without changing the reported version.
+Reporting a vulnerability on that evidence alone can lead to false positives.
+
+A `vuln` module must detect behaviour specific to the vulnerability. In your proposal,
+explain how the module can detect that behaviour safely.
+
+If you can only identify the product and version, or if verifying the vulnerability would
+require a destructive exploit, please propose a version scan module instead.
+See `nettacker/modules/scan/` for examples.
+
+Users can compare the results of a single scan with public advisories to identify
+**potential exposure** to multiple CVEs. This avoids duplicating the same version check
+in a separate module for each CVE.
 
 ## AI Policy
 
@@ -240,7 +259,7 @@ New contributors are therefore strongly encouraged to begin with a well-scoped n
 
 # Maintainer-only updates
 
-Pull requests that only update package dependencies, dependency lockfiles, or GitHub Actions are reserved for project maintainers and authorized automation bots.
+Pull requests that only update package dependencies, dependency lockfiles, or GitHub Actions are reserved for project maintainers and authorized automation bots. 
 
 This restriction helps the maintainers control software supply-chain changes, generated lockfile modifications, CI permissions, compatibility testing, and release stability.
 
