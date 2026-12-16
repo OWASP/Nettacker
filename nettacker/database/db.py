@@ -950,23 +950,27 @@ def logs_to_report_html(target):
             "date",
             "target",
             "module_name",
-            "scan_id",
             "port",
             "event",
             "json_event",
         )
+        index = 1
         for event in logs:
             html_content += log_data.table_items.format(
                 html.escape(str(event["date"])),
                 html.escape(str(event["target"])),
                 html.escape(str(event["module_name"])),
-                html.escape(str(event["scan_id"])),
                 html.escape(str(event["port"])),
                 html.escape(str(event["event"])),
-                html.escape(str(event["json_event"])),
+                index,
+                html.escape(json.dumps(event)),
             )
+            index += 1
         html_content += (
-            log_data.table_end + '<p class="footer">' + messages("nettacker_report") + "</p>"
+            log_data.table_end
+            + '<div id="json_length">' + str(index - 1) + "</div>"
+            + '<p class="footer">' + messages("nettacker_report") + "</p>"
+            + log_data.json_parse_js
         )
         return html_content
     else:
@@ -990,23 +994,27 @@ def logs_to_report_html(target):
             "date",
             "target",
             "module_name",
-            "scan_id",
             "port",
             "event",
             "json_event",
         )
+        index = 1
         for event in logs:
             html_content += log_data.table_items.format(
                 html.escape(str(event["date"])),
                 html.escape(str(event["target"])),
                 html.escape(str(event["module_name"])),
-                html.escape(str(event["scan_id"])),
                 html.escape(str(event["port"])),
                 html.escape(str(event["event"])),
-                html.escape(str(event["json_event"])),
+                index,
+                html.escape(json.dumps(event)),
             )
+            index += 1
         html_content += (
-            log_data.table_end + '<p class="footer">' + messages("nettacker_report") + "</p>"
+            log_data.table_end
+            + '<div id="json_length">' + str(index - 1) + "</div>"
+            + '<p class="footer">' + messages("nettacker_report") + "</p>"
+            + log_data.json_parse_js
         )
         return html_content
 
