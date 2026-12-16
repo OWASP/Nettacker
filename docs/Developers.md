@@ -18,8 +18,10 @@ ________
   - [Add a New Language Library](#add-a-new-language-library)
   - [Modify/Update Language Libraries](#modifyupdate-language-libraries)
 - [Contribute to Modules](#contribute-to-modules)
-- [Contribute to Code Functionality \& API \& WebUI](#contribute-to-code-functionality--api--webui)
+- [Contribute to Code Functionality & API & WebUI](#code-contributions)
 - [Maintainer-only updates](#maintainer-only-updates)
+- [Scope and quality of pull requests](#scope-and-quality-of-pull-requests)
+- [Responsible testing and sensitive information](#responsible-testing-and-sensitive-information)
 
 
 # Contribution Guidelines
@@ -240,6 +242,8 @@ lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://
 
 ```
 
+<a id="code-contributions" name="code-contributions"></a>
+
 # Contribute to Code Functionality & API & WebUI
 
 Changes to Nettacker’s core framework, execution logic, protocols, configuration, database handling, API, Web UI, authentication, or other shared components require substantially stricter review than module contributions.
@@ -264,7 +268,7 @@ New contributors are therefore strongly encouraged to begin with a well-scoped n
 
 # Maintainer-only updates
 
-Pull requests that only update package dependencies, dependency lockfiles, or GitHub Actions are reserved for project maintainers and authorized automation bots. 
+Pull requests that only update package dependencies, dependency lockfiles, or GitHub Actions are reserved for project maintainers and authorized automation bots.
 
 This restriction helps the maintainers control software supply-chain changes, generated lockfile modifications, CI permissions, compatibility testing, and release stability.
 
