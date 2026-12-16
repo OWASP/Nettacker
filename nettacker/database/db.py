@@ -896,6 +896,62 @@ def logs_to_report_json(target):
         return []
 
 
+def _decode_event_text(event_value):
+    if isinstance(event_value, str):
+        try:
+            decoded = json.loads(event_value)
+        except (TypeError, ValueError):
+            return event_value
+        if isinstance(decoded, str):
+            return decoded
+    return str(event_value)
+
+
+def _render_logs_html(logs):
+    from nettacker.core.graph import build_graph
+    from nettacker.lib.html_log import log_data
+
+    html_graph = build_graph("d3_tree_v2_graph", logs)
+    html_content = log_data.table_title_host_logs.format(
+        html_graph,
+        log_data.css_1,
+        "date",
+        "target",
+        "module_name",
+        "scan_id",
+        "port",
+        "event",
+        "json_event",
+    )
+    for index, event in enumerate(logs, start=1):
+        json_event = event["json_event"]
+        if json_event in (None, ""):
+            json_event = "{}"
+        elif not isinstance(json_event, str):
+            json_event = json.dumps(json_event)
+        html_content += log_data.table_items_host_logs.format(
+            html.escape(str(event["date"])),
+            html.escape(str(event["target"])),
+            html.escape(str(event["module_name"])),
+            html.escape(str(event["scan_id"])),
+            html.escape(str(event["port"])),
+            html.escape(_decode_event_text(event["event"])),
+            index,
+            html.escape(str(json_event)),
+        )
+    return (
+        html_content
+        + log_data.table_end
+        + '<div id="json_length">'
+        + str(len(logs))
+        + '</div>'
+        + '<p class="footer">'
+        + messages("nettacker_report")
+        + "</p>"
+        + log_data.json_parse_js
+    )
+
+
 def logs_to_report_html(target):
     """
     generate HTML report with d3_tree_v2_graph for a host
@@ -906,9 +962,6 @@ def logs_to_report_html(target):
     Returns:
         HTML report
     """
-    from nettacker.core.graph import build_graph
-    from nettacker.lib.html_log import log_data
-
     session = create_connection()
     if isinstance(session, tuple):
         connection, cursor = session
@@ -921,54 +974,25 @@ def logs_to_report_html(target):
                 """,
                 (target,),
             )
-
             rows = cursor.fetchall()
-            logs = [
-                {
-                    "date": log[0],
-                    "target": log[1],
-                    "module_name": log[2],
-                    "scan_id": log[3],
-                    "port": log[4],
-                    "event": log[5],
-                    "json_event": log[6],
-                }
-                for log in rows
-            ]
         finally:
             try:
                 cursor.close()
                 connection.close()
             except Exception:
                 pass
-
-        html_graph = build_graph("d3_tree_v2_graph", logs)
-
-        html_content = log_data.table_title.format(
-            html_graph,
-            log_data.css_1,
-            "date",
-            "target",
-            "module_name",
-            "scan_id",
-            "port",
-            "event",
-            "json_event",
-        )
-        for event in logs:
-            html_content += log_data.table_items.format(
-                html.escape(str(event["date"])),
-                html.escape(str(event["target"])),
-                html.escape(str(event["module_name"])),
-                html.escape(str(event["scan_id"])),
-                html.escape(str(event["port"])),
-                html.escape(str(event["event"])),
-                html.escape(str(event["json_event"])),
-            )
-        html_content += (
-            log_data.table_end + '<p class="footer">' + messages("nettacker_report") + "</p>"
-        )
-        return html_content
+        logs = [
+            {
+                "date": log[0],
+                "target": log[1],
+                "module_name": log[2],
+                "scan_id": log[3],
+                "port": log[4],
+                "event": log[5],
+                "json_event": log[6],
+            }
+            for log in rows
+        ]
     else:
         logs = [
             {
@@ -982,33 +1006,7 @@ def logs_to_report_html(target):
             }
             for log in session.query(HostsLog).filter(HostsLog.target == target).all()
         ]
-        html_graph = build_graph("d3_tree_v2_graph", logs)
-
-        html_content = log_data.table_title.format(
-            html_graph,
-            log_data.css_1,
-            "date",
-            "target",
-            "module_name",
-            "scan_id",
-            "port",
-            "event",
-            "json_event",
-        )
-        for event in logs:
-            html_content += log_data.table_items.format(
-                html.escape(str(event["date"])),
-                html.escape(str(event["target"])),
-                html.escape(str(event["module_name"])),
-                html.escape(str(event["scan_id"])),
-                html.escape(str(event["port"])),
-                html.escape(str(event["event"])),
-                html.escape(str(event["json_event"])),
-            )
-        html_content += (
-            log_data.table_end + '<p class="footer">' + messages("nettacker_report") + "</p>"
-        )
-        return html_content
+    return _render_logs_html(logs)
 
 
 def search_logs(page, query):
