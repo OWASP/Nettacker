@@ -64,5 +64,5 @@ payloads:
                 regex: '(?i)^application/json(?:\s*;|$)'
                 reverse: false
             content:
-              regex: '"status"\s*:\s*"OK"'
+              regex: '^\s*\x7b\s*"status"\s*:\s*"OK"\s*\x7d\s*$'
               reverse: false

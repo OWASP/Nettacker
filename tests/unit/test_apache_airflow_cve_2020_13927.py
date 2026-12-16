@@ -56,6 +56,20 @@ def test_unauthenticated_experimental_api_matches(step):
     assert matches(step, VULNERABLE)
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        # Airflow 1.10.3-1.10.10 (Flask 1.x) default: compact jsonify output
+        '{"status":"OK"}\n',
+        # Airflow 1.10.0-1.10.2 (Flask 0.12) default, or Flask 1.x in debug mode
+        '{\n  "status": "OK"\n}\n',
+    ],
+    ids=["compact", "pretty_printed"],
+)
+def test_jsonify_body_shapes_match(step, content):
+    assert matches(step, {**VULNERABLE, "content": content})
+
+
 def test_patched_default_deny_all_does_not_match(step):
     assert not matches(step, PATCHED)
 
@@ -69,6 +83,15 @@ def test_non_200_status_does_not_match(step, status):
     "content", ['{"status":"FAILED"}', '{"error":"Forbidden"}', "", "<html>OK</html>"]
 )
 def test_body_without_status_ok_does_not_match(step, content):
+    assert not matches(step, {**VULNERABLE, "content": content})
+
+
+@pytest.mark.parametrize(
+    "content",
+    ['not json "status":"OK"', '{"status":"OK","version":"1.10.10"}'],
+    ids=["status_ok_inside_other_text", "json_object_with_extra_fields"],
+)
+def test_body_that_is_not_exactly_the_health_check_does_not_match(step, content):
     assert not matches(step, {**VULNERABLE, "content": content})
 
 
