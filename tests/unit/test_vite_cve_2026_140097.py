@@ -74,6 +74,7 @@ def expanded_step():
     inputs = {
         "target": "127.0.0.1",
         "user_agent": "Nettacker",
+        "url_base_path": "",
         "schema": None,
         "ports": None,
         "timeout": 5,
@@ -118,9 +119,38 @@ def test_probe_is_non_destructive(module):
     assert step.get("allow_redirects") is False
     assert "data" not in step
     assert "json" not in step
-    assert "/@id/__vite-browser-external:nettacker_cve_2026_140097" in fuzzer["input_format"]
+    expected_path = "/{url_base_path}@id/__vite-browser-external:nettacker_cve_2026_140097"
+    assert expected_path in fuzzer["input_format"]
     assert set(fuzzer["data"]["ports"]) == {80, 443, 5173}
     assert fuzzer["data"]["schema"] == ["http", "https"]
+
+
+@pytest.mark.parametrize(
+    ("url_base_path", "expected_url"),
+    [
+        (
+            "",
+            "http://127.0.0.1:5173/@id/__vite-browser-external:nettacker_cve_2026_140097",
+        ),
+        (
+            "app/",
+            "http://127.0.0.1:5173/app/@id/__vite-browser-external:nettacker_cve_2026_140097",
+        ),
+    ],
+)
+def test_respects_url_base_path(url_base_path, expected_url):
+    inputs = {
+        "target": "127.0.0.1",
+        "user_agent": "Nettacker",
+        "url_base_path": url_base_path,
+        "schema": None,
+        "ports": None,
+        "timeout": 5,
+    }
+    loaded = TemplateLoader("vite_cve_2026_140097_vuln", inputs).load()
+    steps = expand_module_steps(loaded["payloads"])[0]["steps"][0]
+    urls = [step["url"] for step in steps]
+    assert expected_url in urls
 
 
 def test_matches_vulnerable_vite_7_3_7(expanded_step):

@@ -36,7 +36,7 @@ payloads:
           User-Agent: "{user_agent}"
         url:
           nettacker_fuzzer:
-            input_format: "{{schema}}://{target}:{{ports}}/@id/__vite-browser-external:nettacker_cve_2026_140097"
+            input_format: "{{schema}}://{target}:{{ports}}/{url_base_path}@id/__vite-browser-external:nettacker_cve_2026_140097"
             prefix: ""
             suffix: ""
             interceptors:
