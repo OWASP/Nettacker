@@ -110,11 +110,17 @@ def test_requires_exact_http_200_and_logs_content(step):
         "6.10.1",
         "6.10.10",
         "6.8",
+        "6.4",
     ],
 )
 def test_extracts_valid_wordpress_versions(content_regex, version):
     body = f'<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver={version}" />'
     assert extract_version(content_regex, body) == version
+
+
+def test_extracts_version_followed_by_query_param(content_regex):
+    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10.1&foo=bar" />'
+    assert extract_version(content_regex, body) == "6.10.1"
 
 
 # ---------------------------------------------------------------------------
@@ -127,6 +133,7 @@ def test_extracts_valid_wordpress_versions(content_regex, version):
     [
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6x4y3" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6x10y1" />',
+        '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10x1" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=latest" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=" />',
@@ -160,4 +167,3 @@ def test_non_200_with_version_does_not_match(step, status_code):
 def test_rejects_missing_or_failed_response(step):
     assert response_conditions_matched(step, {}) == {}
     assert response_conditions_matched(step, None) == {}
-
