@@ -189,6 +189,7 @@ Use `--show-all-modules` for live metadata and check-specific details.
 | `crushftp_lastpatcheddate_scan` | Detects CrushFTP and estimates its last patched date from a published web asset. |
 | `cups_version_scan` | Queries the CUPS web interface, normally on port 631, and reports the detected version. |
 | `dir_scan` | Searches for common or interesting web directories. |
+| `django_debug_mode_scan` | Identifies if Django DEBUG mode is enabled. |
 | `drupal_modules_scan` | Enumerates popular modules installed on a Drupal site. |
 | `drupal_theme_scan` | Identifies themes installed on a Drupal site. |
 | `drupal_version_scan` | Identifies a Drupal installation and reports its version. |
@@ -257,6 +258,7 @@ environment.
 | `forgerock_am_cve_2021_35464_vuln` | Probes the unauthenticated ForgeRock AM `ccversion` endpoint associated with CVE-2021-35464; it does not send a deserialization payload. |
 | `galera_webtemp_cve_2021_40960_vuln` | Checks Galera WebTemplate for CVE-2021-40960 directory traversal and sensitive file disclosure. |
 | `geoserver_cve_2024_36401_vuln` | Uses a non-command XPath expression and the resulting exception to identify GeoServer CVE-2024-36401 behavior. |
+| `gpustack_cve_2026_102895_vuln` | Checks GPUStack for CVE-2026-102895 unauthenticated access to the user list via a spoofed loopback header. |
 | `grafana_cve_2021_43798_vuln` | Checks Grafana for CVE-2021-43798 plugin-path traversal and arbitrary file read. |
 | `graphql_vuln` | Checks whether a known GraphQL endpoint exposes schema introspection without authentication. |
 | `gurock_testrail_cve_2021_40875_vuln` | Checks Gurock TestRail for CVE-2021-40875 sensitive file-list disclosure. |
@@ -296,6 +298,7 @@ environment.
 | `smartermail_cve_2026_24423_vuln` | Checks SmarterMail before build 9511 for CVE-2026-24423 unauthenticated command-execution exposure using a non-routable probe. |
 | `sonicwall_sslvpn_cve_2024_53704_vuln` | Sends a crafted `swap` cookie to the SonicWall SSL VPN client endpoint and checks for the launcher response associated with CVE-2024-53704. |
 | `splunk_cve_2026_20253_vuln` | Checks Splunk Enterprise's PostgreSQL sidecar service for CVE-2026-20253 unauthenticated auth-bypass via an invalid Basic Authorization header. |
+| `sshole_cve_2026_123158_vuln` | Checks OpenSSH on Alpine and similar systems for the CVE-2026-123158 (SSHole) password authentication bypass. |
 | `ssl_certificate_weak_signature_vuln` | Reports TLS certificates signed with weak or deprecated signature algorithms. |
 | `ssl_expired_certificate_vuln` | Reports TLS certificates that have expired or are not yet valid. |
 | `ssl_self_signed_certificate_vuln` | Reports TLS certificates whose issuer and subject indicate that they are self-signed. |
@@ -308,6 +311,7 @@ environment.
 | `tjws_cve_2021_37573_vuln` | Checks Tiny Java Web Server for CVE-2021-37573 reflected cross-site scripting on error pages. |
 | `vbulletin_cve_2019_16759_vuln` | Probes vBulletin 5.x for CVE-2019-16759 by executing `id` through a widget template. |
 | `vite_cve_2025_31125_vuln` | Checks network-exposed Vite development servers for CVE-2025-31125 arbitrary file disclosure. |
+| `weblogic_cve_2020_14882_vuln` | Probes Oracle WebLogic Server for the CVE-2020-14882 Console authorization bypass by reaching `consolejndi.portal` unauthenticated through a path-traversal URL. |
 | `wordpress_core_cve_2026_63030_vuln` | Sends a crafted WordPress batch request and checks its multi-status response for CVE-2026-63030 REST API route confusion. |
 | `wp_plugin_cve_2021_38314_vuln` | Probes WordPress `admin-ajax.php` for the predictable MD5 response exposed by Redux Framework CVE-2021-38314. |
 | `wp_plugin_cve_2021_39316_vuln` | Checks the WordPress ZoomSounds plugin for CVE-2021-39316 directory traversal and arbitrary file download. |
