@@ -1,14 +1,23 @@
 ---
 scan_started: Moteur Nettacker a commencé ...
+schema_selector: "liste de schéma(s), séparés par \",\""
 options: python nettacker.py [options]
 help_menu: Afficher le menu d'aide de Nettacker
+invalid_schema: "Schéma non valide : seuls 'http' et 'https' sont autorisés"
 license: S'il vous plaît lire la licence et les accords https://github.com/OWASP/Nettacker
 engine: Moteur
+filtered_content: "... [voir le contenu complet dans le rapport]"
 engine_input: Options de saisie du moteur
+Invalid_whatcms_api_key: "{0}"
+searching_whatcms_database: "Recherche du CMS sur whatcms.org..."
+whatcms_monthly_quota_exceeded: "Vous avez dépassé votre quota mensuel de requêtes WHATCMS"
+finished_module: "module {0} terminé pour la cible {1} | thread de module numéro {2} sur {3} !"
+modules_extra_args_help: "ajouter des arguments supplémentaires à transmettre aux modules (par ex. --modules-extra-args \"x_api_key=123&xyz_passwd=abc\")"
 select_language: sélectionner une langue {0}
 range: analyser toutes les adresses IP de la plage
 subdomains: Rechercher et analyser des sous-domaines
 thread_number_connections: numéros de thread pour les connexions à un hôte
+thread_number_modules: "analyse parallèle des modules pour les hôtes"
 thread_number_hosts: numéros de thread pour les hôtes d'analyse
 save_logs:
   enregistrer tous les journaux dans le fichier (results.txt, results.html,
@@ -19,6 +28,7 @@ target_list: liste (s) cible (s), séparée par ","
 read_target: lire la (les) cible (s) à partir du fichier
 scan_method_options: Options de méthode de numérisation
 choose_scan_method: choisissez la méthode de scan {0}
+cannot_run_api_server: "Vous ne pouvez pas lancer le serveur API à travers lui-même !"
 exclude_scan_method: choisissez la méthode de scan pour exclure {0}
 username_list: nom d'utilisateur (s), séparé par ","
 username_from_file: lire le (s) nom (s) d'utilisateur à partir du fichier
@@ -26,6 +36,7 @@ password_separator: mot de passe (s), séparé par ","
 read_passwords: lire le (s) mot de passe (s) du fichier
 port_separator: port (s) list, séparé par ","
 time_to_sleep: le temps de dormir entre chaque demande
+timeout: "délai d'expiration des requêtes en secondes"
 error_target: Impossible de spécifier la ou les cibles
 error_target_file:
   "Impossible de spécifier la (les) cible (s), impossible d'ouvrir
@@ -37,6 +48,13 @@ settimeout: mettre timeout à {0} secondes, c'est trop gros, n'est-ce pas? par l
   façon dont nous continuons ...
 scan_module_not_found: ce module de scan [{0}] n'a pas été trouvé!
 error_exclude_all: vous ne pouvez pas exclure toutes les méthodes de scan
+upload_no_file: "aucun fichier fourni"
+upload_no_file_selected: "aucun fichier sélectionné"
+upload_invalid_filename: "nom de fichier non valide"
+upload_file_type_not_allowed: "type de fichier non autorisé"
+upload_invalid_param: "paramètre de téléversement manquant ou non valide"
+upload_token_invalid: "jeton de téléversement non valide ou expiré"
+upload_file_not_found: "fichier téléversé introuvable ou expiré"
 exclude_module_error: le module {0} que vous avez sélectionné pour exclure non trouvé!
 method_inputs:
   "Entrez les entrées des méthodes, par exemple: ftp_brute_users = test,
@@ -45,11 +63,16 @@ error_reading_file: Impossible de lire le fichier {0}
 error_username:
   "Impossible de spécifier le (s) nom (s) d'utilisateur, impossible
   d'ouvrir le fichier: {0}"
+error_passwords: "Impossible de spécifier le(s) mot(s) de passe, impossible d'ouvrir le fichier : {0}"
+error_wordlist: "Impossible de spécifier le(s) mot(s), impossible d'ouvrir le fichier {0}"
 found: "{0} trouvé ({1}: {2})"
 error_password_file:
   "Impossible de spécifier le (s) mot (s) de passe, impossible
   d'ouvrir le fichier: {0}"
 file_write_error: le fichier "{0}" n'est pas accessible en écriture!
+library_not_supported: "la bibliothèque [{0}] n'est pas prise en charge !"
+removing_old_db_records: "Suppression des anciens enregistrements de la base de données pour les cibles et modules sélectionnés."
+regrouping_targets: "regroupement des cibles en fonction des ressources matérielles !"
 scan_method_select: veuillez choisir votre méthode de scan!
 remove_temp: enlever les fichiers temporaires!
 sorting_results: tri des résultats!
@@ -59,6 +82,7 @@ module_not_available: ce module "{0}" n'est pas disponible
 error_platform:
   Malheureusement, cette version du logiciel pourrait simplement être
   exécutée sous linux / osx / windows.
+file_saved: "rapport enregistré dans {0} et dans la base de données"
 python_version_error: Votre version de Python n'est pas supportée!
 skip_duplicate_target:
   ignorer la cible en double (certains sous-domaines / domaines
@@ -73,6 +97,9 @@ PORT: PORT
 TYPE: TYPE
 DESCRIPTION: LA DESCRIPTION
 verbose_mode: niveau de mode verbeux (0-5) (par défaut 0)
+wrong_hardware_usage: "Vous devez choisir l'un de ces profils d'utilisation du matériel. (low, normal, high, maximum)"
+invalid_scan_id: "votre identifiant d'analyse n'est pas valide !"
+compare_scans: "comparer l'analyse actuelle aux anciennes analyses à l'aide du scan_id unique"
 software_version: afficher la version du logiciel
 check_updates: vérifier la mise à jour
 outgoing_proxy:
@@ -127,6 +154,7 @@ graph_output:
   doit se terminer par ".html" ou ".htm"!
 build_graph: graphique de construction ...
 finish_build_graph: terminer le graphique de construction!
+finished_parallel_module_scan: "processus-{0}|{1}|{2}| thread de module numéro {3} sur {4} terminé"
 pentest_graphs: Graphiques de test de pénétration
 graph_message:
   Ce graphique créé par OWASP Nettacker. Le graphique contient toutes
@@ -136,9 +164,13 @@ nettacker_report: Rapport OWASP Nettacker
 nettacker_version_details:
   "Détails sur le logiciel: OWASP Nettacker version {0} [{1}]
   dans {2}"
+no_scan_data_found: "Aucune donnée d'analyse trouvée"
 no_open_ports: aucun port ouvert trouvé!
 no_user_passwords: aucun utilisateur / mot de passe trouvé!
 loaded_modules: "{0} modules chargés ..."
+loading_modules: "chargement de tous les modules... cela peut prendre un certain temps !"
+loading_profiles: "chargement de tous les profils... cela peut prendre un certain temps !"
+module_profile_full_information: "{0}{1}{2}: {3}"
 graph_module_404: "ce module graphique n'est pas trouvé: {0}"
 graph_module_unavailable: ce module graphique "{0}" n'est pas disponible
 ping_before_scan: ping avant de scanner l'hôte
@@ -187,15 +219,30 @@ retries_number: le nombre de tentatives
 graph: un graphique
 subdomain_found: "sous-domaine trouvé: {0}"
 select_profile: sélectionnez le profil {0}
+select_user_agent: "Sélectionnez un user agent à envoyer avec les requêtes HTTP ou saisissez \"random_user_agent\" pour rendre le User-Agent aléatoire dans les requêtes."
+send_success_event_from_module: "processus-{0}|{1}|{2}|thread de module {3}/{4}|thread de requête {5}/{6}|{7}|\ncondition(s) de succès : \n{8}"
+send_unsuccess_event_from_module: "processus-{0}|{1}|{2}|thread de module {3}/{4}|thread de requête {5}/{6}| toutes les conditions ont échoué"
+sending_module_request: "processus-{0}|{1}|{2}|thread de module {3}/{4}| envoi de la requête {5} sur {6}"
+verbose_event: "activer les événements détaillés pour voir l'état de chaque thread"
+no_events_for_report: "aucun événement n'existe pour créer un rapport ! cette section est ignorée."
+set_hardware_usage: "Définir l'utilisation du matériel pendant l'analyse. (low, normal, high, maximum)"
+show_all_modules: "afficher tous les modules et leurs informations"
+show_all_profiles: "afficher tous les profils et leurs informations"
+single_process_started: "processus-{0}| le processus a démarré !"
 profile_404: le profil "{0}" n'a pas été trouvé!
 waiting: en attente de {0}
 vulnerable: vulnérable à {0}
 target_vulnerable: "target {0}: {1} est vulnérable à {2}!"
 no_vulnerability_found: aucune vulnérabilité trouvée! ({0})
 Method: Méthode
+skip_service_discovery: "ignorer la découverte des services avant l'analyse et forcer l'exécution de tous les modules"
+no_live_service_found: "aucun service actif trouvé à analyser."
+icmp_need_root_access: "pour utiliser le module icmp_scan ou --ping-before-scan, vous devez exécuter le script en tant que root !"
 API: API
 API_options: Options d'API
 start_api_server: démarrer le service API
+start_multi_process: "{0} cibles importées dans {1} processus."
+start_parallel_module_scan: "processus-{0}|{1}|{2}| thread de module numéro {3} sur {4} démarré"
 API_host: Adresse hôte de l'API
 API_port: Numéro de port API
 API_debug: Mode de débogage de l'API
@@ -206,8 +253,11 @@ white_list_API:
 define_white_list:
   "définir des hôtes de liste blanche, séparés par, (exemples: 127.0.0.1,
   192.168.0.1/24, 10.0.0.1-10.0.0.255)"
+invalid_whitelist_ip: "entrée de liste blanche API non valide : '{0}' (utilisez une adresse IP, un CIDR ou une plage début-fin)"
 gen_API_access_log: générer un journal d'accès à l'API
 API_access_log_file: Nom du fichier journal de l'accès API
+API_cert: "CERTIFICAT API"
+API_cert_key: "Clé du CERTIFICAT API"
 API_port_int: Le port de l'API doit être un entier!
 unknown_ip_input:
   Type d'entrée inconnu, les types acceptés sont SINGLE_IPv4, RANGE_IPv4,
@@ -224,7 +274,10 @@ browser_session_valid: votre session de navigateur est valide
 browser_session_killed: votre session de navigateur a été tuée
 updating_database: mettre à jour la base de données ...
 database_connect_fail: Impossible de se connecter à la base de données!
+database_connection_failed: "La connexion à la base de données sélectionnée a échoué"
 inserting_report_db: insertion de rapport dans la base de données
+invalid_database: "Veuillez choisir entre mysql et sqlite dans le fichier de configuration"
+invalid_json_type_to_db: "Type de données JSON non valide pour la base de données. Envoi à la base de données ignoré. Données :{0}"
 inserting_logs_db: insertion de journaux dans la base de données
 removing_logs_db: enlever les vieux logs de db
 len_subdomain_found: "{0} sous-domaine (s) trouvé (s)!"
@@ -269,3 +322,17 @@ no_scan_to_compare: "l'id du scan à comparer est introuvable"
 compare_report_saved: "résultats de la comparaison sauvagardés dans {0}"
 build_compare_report: "élaboration du rapport de comparaison"
 finish_build_report: "rapport de comparaison terminé"
+user_wordlist: "Permet aux utilisateurs de saisir leur propre liste de mots"
+exclude_ports: "Ports à exclure (par ex. 80 || 80,443|| 1000-1300)"
+http_header: "Ajouter des en-têtes HTTP personnalisés aux requêtes (format : 'key: value'). Pour plusieurs en-têtes, utilisez plusieurs options -H"
+apsw_ill_configuration: "APSW a été défini dans la configuration mais n'est pas installé dans l'environnement"
+apsw_connection_error: "Impossible de créer la connexion APSW {0}"
+report_insertion_fail: "Impossible d'insérer le rapport dans la table des rapports"
+remove_logs_fail: "Impossible de supprimer les anciens journaux"
+database_lock_issue: "Tentative {0}, la base de données est verrouillée. Nouvelle tentative d'envoi à la base de données"
+database_retries_exhausted: "Toutes les tentatives ont échoué. Ce journal est ignoré."
+database_query_fail: "Impossible d'interroger la base de données"
+report_retrieval_fail: "Impossible de récupérer le rapport"
+read_report_fail: "Impossible de lire le fichier de rapport {0}"
+search_results_end: "Plus aucun résultat de recherche"
+database_error: "Erreur de base de données !"
