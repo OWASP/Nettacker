@@ -1,0 +1,51 @@
+info:
+  name: nextcloud_version_scan
+  author: Abhijit P
+  severity: 3
+  description: Nextcloud version scan - detects Nextcloud via the unauthenticated /status.php endpoint and reports its version.
+  reference:
+    - https://nextcloud.com/
+    - https://github.com/nextcloud/server/blob/master/status.php
+  profiles:
+    - scan
+    - http
+    - nextcloud
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/status.php"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            # Nextcloud's status.php always emits versionstring, edition ("" in every
+            # Nextcloud release) and productname in that order. Match when productname
+            # is "Nextcloud", or, for instances rebranded through the theming app, when
+            # the Nextcloud-only "extendedSupport" key follows (Nextcloud 20 and later).
+            # ownCloud (edition "Community"/"Enterprise", no extendedSupport) is excluded.
+            content:
+              regex: '"versionstring"\s*:\s*"(\d+\.\d+(?:\.\d+)*[^"]*)"\s*,\s*"edition"\s*:\s*""\s*,\s*"productname"\s*:\s*(?:"Nextcloud"|"[^"]*"\s*,\s*"extendedSupport"\s*:)'
+              reverse: false
+          log: "response_dependent['content']"
