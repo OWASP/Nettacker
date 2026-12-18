@@ -1,0 +1,47 @@
+info:
+  name: vault_version_scan
+  author: Moksh Vatsa
+  severity: 3
+  description: HashiCorp Vault version scan - detects Vault via the unauthenticated /v1/sys/health endpoint and reports its version.
+  reference:
+    - https://www.vaultproject.io/
+    - https://developer.hashicorp.com/vault/api-docs/system/health
+  profiles:
+    - scan
+    - http
+    - vault
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/v1/sys/health"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+                - 8200
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200|429|472|473|474|501|503|530"
+              reverse: false
+            content:
+              regex: '^\s{{0,16}}\{{(?=(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,2000}}?"initialized"\s*:\s*(?:true|false))(?=(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,2000}}?"sealed"\s*:\s*(?:true|false))(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,2000}}?"version"\s*:\s*"([^"]+)"'
+              reverse: false
+          log: "response_dependent['content']"
