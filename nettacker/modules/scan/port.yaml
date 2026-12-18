@@ -1030,6 +1030,7 @@ payloads:
           - 4433   # SonicWall SSL VPN
           - 4502   # Adobe Experience Manager (author)
           - 4503   # Adobe Experience Manager (publish)
+          - 5173   # Vite dev server
           - 5230   # Memos
           - 7860   # Langflow
           - 17017  # SmarterMail
