@@ -1,0 +1,68 @@
+info:
+  name: apache_airflow_cve_2020_13927_vuln
+  author: devesh443
+  severity: 9.8
+  description: >
+    CVE-2020-13927 (CVSS 9.8, CISA KEV) is an authentication bypass in the Apache Airflow
+    Experimental REST API. Before Airflow 1.10.11 the default API auth backend
+    (airflow.api.auth.backend.default) accepted every request without authentication;
+    1.10.11 changed the default to deny_all. This module is non-destructive: it sends one
+    unauthenticated GET to the read-only /api/experimental/test health endpoint and reports
+    the target only when that request is accepted (HTTP 200 with a JSON body whose "status"
+    is "OK").
+    It does not trigger DAGs, read pools or variables, or change anything. Because it checks
+    whether the API answers without credentials, an older Airflow whose auth backend has been
+    set to deny_all or another authenticating backend is not reported.
+  reference:
+    - https://nvd.nist.gov/vuln/detail/CVE-2020-13927
+    - https://airflow.apache.org/docs/apache-airflow/1.10.11/security.html#api-authentication
+    - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  profiles:
+    - vuln
+    - http
+    - critical_severity
+    - cve
+    - cve2020
+    - cisa_kev
+    - airflow
+    - auth_bypass
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+          Accept: "application/json"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/{{paths}}"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              paths:
+                - "api/experimental/test"
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 8080
+                - 80
+                - 443
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^200$"
+              reverse: false
+            headers:
+              Content-Type:
+                regex: '(?i)^application/json(?:\s*;|$)'
+                reverse: false
+            content:
+              regex: '^\s*\x7b\s*"status"\s*:\s*"OK"\s*\x7d\s*$'
+              reverse: false
