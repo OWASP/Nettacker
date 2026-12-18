@@ -11,7 +11,7 @@ RUN apk add --no-cache \
     && ssh-keygen -A \
     && adduser -D -s /bin/sh alpine \
     && adduser -D -s /bin/sh bob \
-    && BOB_HASH="$(openssl passwd -6 'BobPass-123')" \
+    && BOB_HASH="$(openssl rand -hex 24 | openssl passwd -6 -stdin)" \
     && awk -v hash="$BOB_HASH" -F: 'BEGIN{OFS=":"} $1=="bob" {$2=hash} {print}' \
         /etc/shadow > /tmp/shadow \
     && awk -F: 'BEGIN{OFS=":"} $1=="alpine" {$2="*"} {print}' \
