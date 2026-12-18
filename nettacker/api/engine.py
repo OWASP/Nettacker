@@ -641,12 +641,11 @@ def go_for_search_logs():
         an array with JSON events
     """
     api_key_is_valid(app, flask_request)
+    # search_logs() takes a 1-based page number, like the other paginated endpoints.
     try:
-        page = int(get_value(flask_request, "page"))
-        if page > 0:
-            page -= 1
+        page = max(int(get_value(flask_request, "page")), 1)
     except Exception:
-        page = 0
+        page = 1
     try:
         query = get_value(flask_request, "q")
     except Exception:
