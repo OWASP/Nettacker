@@ -1,0 +1,48 @@
+# Intentionally vulnerable lab for Nettacker integration tests.
+# Published ports are bound to localhost only.
+name: nettacker-integration
+
+services:
+  openssh:
+    build: ./targets/openssh-10.3p1
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_SSH_PORT:-12222}:22"
+
+  openssh-fixed:
+    build: ./targets/openssh-10.3_p1-r2
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_SSH_FIXED_PORT:-12223}:22"
+
+  struts:
+    healthcheck:
+      interval: 5s
+      retries: 40
+      start_period: 30s
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      timeout: 3s
+    image: vulhub/struts2:2.3.30
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_STRUTS_PORT:-18080}:8080"
+
+  struts-fixed:
+    build: ./targets/struts2-2.3.32
+    healthcheck:
+      interval: 5s
+      retries: 40
+      start_period: 30s
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      timeout: 3s
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_STRUTS_FIXED_PORT:-18081}:8080"
+
+  vite:
+    build: ./targets/vite-6.2.2
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_VITE_PORT:-15173}:5173"
+
+  vite-fixed:
+    build: ./targets/vite-6.2.4
+    ports:
+      - "127.0.0.1:${NETTACKER_IT_VITE_FIXED_PORT:-15174}:5173"
