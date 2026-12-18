@@ -7,6 +7,34 @@ from nettacker.core.app import Nettacker
 from nettacker.core.messages import get_languages
 from nettacker.core.messages import messages as _
 
+# Country code of the flag shown next to each language in the Web UI
+LANGUAGE_FLAGS = {
+    "ar": "sa",
+    "bn": "in",
+    "de": "de",
+    "el": "gr",
+    "en": "us",
+    "es": "es",
+    "fa": "ir",
+    "fr": "fr",
+    "hi": "in",
+    "hy": "am",
+    "id": "id",
+    "it": "it",
+    "iw": "il",
+    "ja": "jp",
+    "ko": "kr",
+    "nl": "nl",
+    "ps": "ps",
+    "pt-br": "br",
+    "ru": "ru",
+    "tr": "tr",
+    "ur": "pk",
+    "uz": "uz",
+    "vi": "vi",
+    "zh-cn": "cn",
+}
+
 
 def get_value(flask_request, key):
     """
@@ -153,36 +181,10 @@ def languages_to_country():
     """
     languages = get_languages()
     res = ""
-    flags = {
-        "ar": "sa",
-        "bn": "in",
-        "de": "de",
-        "el": "gr",
-        "en": "us",
-        "es": "es",
-        "fa": "ir",
-        "fr": "fr",
-        "hi": "in",
-        "hy": "am",
-        "id": "id",
-        "it": "it",
-        "iw": "il",
-        "ja": "jp",
-        "ko": "kr",
-        "nl": "nl",
-        "ps": "ps",
-        "pt-br": "br",
-        "ru": "ru",
-        "tr": "tr",
-        "ur": "pk",
-        "uz": "uz",
-        "vi": "vi",
-        "zh-cn": "cn",
-    }
     for language in languages:
         res += """<option {2} id="{0}" data-content='<span class="flag-icon flag-icon-{1}"
         value="{0}"></span> {0}'></option>""".format(
-            language, flags[language], "selected" if language == "en" else ""
+            language, LANGUAGE_FLAGS.get(language, ""), "selected" if language == "en" else ""
         )
     return res
 
