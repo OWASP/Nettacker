@@ -10,6 +10,7 @@ ________
 
 - [Contribution Guidelines](#contribution-guidelines)
   - [Issue Approval Required](#issue-approval-required)
+  - [CVE Detection and Version Scanning](#cve-detection-and-version-scanning)
   - [AI Policy](#ai-policy)
 - [Roadmap](#roadmap)
 - [Creating Media and Educational Content](#creating-media-and-educational-content)
@@ -17,8 +18,10 @@ ________
   - [Add a New Language Library](#add-a-new-language-library)
   - [Modify/Update Language Libraries](#modifyupdate-language-libraries)
 - [Contribute to Modules](#contribute-to-modules)
-- [Contribute to Code Functionality \& API \& WebUI](#contribute-to-code-functionality--api--webui)
+- [Contribute to Code Functionality & API & WebUI](#code-contributions)
 - [Maintainer-only updates](#maintainer-only-updates)
+- [Scope and quality of pull requests](#scope-and-quality-of-pull-requests)
+- [Responsible testing and sensitive information](#responsible-testing-and-sensitive-information)
 
 
 # Contribution Guidelines
@@ -42,6 +45,27 @@ These are the guidelines you need to keep in mind while contributing:
 * Please attach screenshots demonstrating that the code works as intended (if applicable)
 * Be sure to add/update related documentation.
 
+## CVE Detection and Version Scanning
+
+**We do not accept CVE detection modules that rely solely on a product's reported version.**
+Even if the version falls within the affected range, a workaround, backported security patches or a web application
+firewall (WAF) rule may prevent exploitation without changing the reported version.
+Reporting a vulnerability based solely on version information can therefore produce false positives and reduce confidence in Nettacker's results.
+
+A `vuln` module must detect behaviour specific to the vulnerability. In your proposal,
+explain how the module can detect that behaviour safely.
+
+If you can only identify the product and version, or if verifying the vulnerability would
+require a destructive exploit, please propose a version scan module instead.
+See `nettacker/modules/scan/` for examples.
+
+Users can compare the results of a single scan with public advisories to identify
+**potential exposure** to multiple CVEs. This avoids duplicating the same version check
+in a separate module for each CVE.
+
+Before proposing a new version scan module, check whether Nettacker already provides equivalent functionality. Where appropriate, propose an improvement to an existing module to avoid duplication.
+
+
 ## AI Policy
 
 * Code and comments must not be direct, unreviewed outputs of AI agents
@@ -50,6 +74,8 @@ These are the guidelines you need to keep in mind while contributing:
 * The submitter must understand and be able to explain all the code being submitted
 * The **submitter is the Sole Responsible Author for every line of code, comment, and design decision**
 * Low-quality, automated, bulk-generated, or unsolicited AI-agent submissions may be closed without detailed review.
+
+AI agents must not independently create or submit GitHub issues or pull requests, including draft pull requests. A human contributor must review and understand the complete changes, **personally complete the pull request template**, **verify that all commits are digitally signed**, and submit the pull request themselves.
 
 In case of any doubts regarding the guidelines please contact the project leaders.
 
@@ -216,6 +242,8 @@ lib.get(verify=False, timeout=3, cert="", stream=False, proxies="", url="http://
 
 ```
 
+<a id="code-contributions" name="code-contributions"></a>
+
 # Contribute to Code Functionality & API & WebUI
 
 Changes to Nettacker’s core framework, execution logic, protocols, configuration, database handling, API, Web UI, authentication, or other shared components require substantially stricter review than module contributions.
@@ -245,3 +273,19 @@ Pull requests that only update package dependencies, dependency lockfiles, or Gi
 This restriction helps the maintainers control software supply-chain changes, generated lockfile modifications, CI permissions, compatibility testing, and release stability.
 
 Security issues involving a dependency or GitHub Actions workflow should still be reported through the project’s normal [issue-reporting](https://github.com/OWASP/Nettacker/issues) or [security-reporting](https://github.com/OWASP/Nettacker/security/policy) process. Contributors should describe the problem and its impact.
+
+# Scope and quality of pull requests
+
+Each pull request should address a single, clearly defined issue. Avoid unrelated refactoring, formatting changes, or other modifications outside the agreed scope.
+
+Large or unrelated changes should be discussed with the maintainers first using GitHub Issues or OWASP Slack #project-nettacker channel
+
+# Responsible testing and sensitive information
+
+Contributors must only perform testing in environments they own or have explicit permission to test.
+
+Before submitting screenshots, logs, test results or other supporting evidence, remove/redact credentials, API keys, authentication tokens, personal information and confidential infrastructure details.
+
+When contributing new vulnerability detection modules or modifying existing ones, contributors are expected to demonstrate that their changes work as intended and minimise false positives and false negatives.
+
+Where possible, contributors should establish an isolated local testing lab using Docker containers or virtual machines running both vulnerable and patched versions of the affected software.
