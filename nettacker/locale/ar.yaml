@@ -13,37 +13,37 @@ whatcms_monthly_quota_exceeded: "لقد تجاوزت الحد الشهري لط�
 finished_module: "اكتملت الوحدة {0} للهدف {1} | خيط الوحدة رقم {2} من {3}!"
 modules_extra_args_help: "أضف وسائط إضافية لتمريرها إلى الوحدات (مثال: --modules-extra-args \"x_api_key=123&xyz_passwd=abc\")"
 select_language: اختر لغة {0}
-range: مسح جميع عناوين IP في النطاق
-subdomains: البحث عن النطاقات الفرعية ومسحها ضوئيًا
-thread_number_connections: أرقام مؤشر الترابط للاتصالات إلى مضيف
+range: "فحص جميع عناوين IP في النطاق"
+subdomains: "البحث عن النطاقات الفرعية وفحصها"
+thread_number_connections: "عدد خيوط الاتصال بالمضيف"
 thread_number_modules: "فحص الوحدات للمضيفين بالتوازي"
 thread_number_hosts: أرقام مؤشر الترابط لمضيفي المسح الضوئي
-save_logs: احفظ كل السجلات في الملف (results.txt ، results.html ، results.json)
-target: استهداف
-target_input: خيارات الإدخال الهدف
-target_list: قائمة الهدف (الأهداف) ، منفصلة مع "،"
-read_target: قراءة الهدف (الأهداف) من الملف
-scan_method_options: خيارات طريقة المسح
-choose_scan_method: اختر طريقة المسح الضوئي {0}
+save_logs: "حفظ جميع السجلات في ملف (results.txt, results.csv, results.html, results.json)"
+target: "الهدف"
+target_input: "خيارات إدخال الهدف"
+target_list: "قائمة الأهداف، افصل بينها باستخدام الفاصلة الإنجليزية (,)"
+read_target: "قراءة الأهداف من ملف"
+scan_method_options: "خيارات طريقة الفحص"
+choose_scan_method: "اختر الوحدات {0}، ولعرض القائمة الكاملة استخدم --show-all-modules"
 cannot_run_api_server: "لا يمكنك تشغيل خادم API من خلال نفسه!"
-exclude_scan_method: اختر طريقة الفحص لاستبعاد {0}
-username_list: اسم المستخدم (أسماء) ، منفصلة مع "،"
-username_from_file: قراءة اسم المستخدم (ق) من الملف
-password_separator: كلمة (كلمات) المرور ، منفصلة مع "،"
-read_passwords: قراءة كلمة (كلمات) من الملف
-port_separator: قائمة port (s) ، منفصلة مع "،"
-time_to_sleep: وقت للنوم بين كل طلب
-timeout: "المهلة للطلب بالثواني"
-error_target: لا يمكن تحديد الهدف (الأهداف)
-error_target_file: "لا يمكن تحديد الهدف (الأهداف) ، غير قادر على فتح الملف: {0}"
+exclude_scan_method: "اختر طريقة الفحص المراد استبعادها {0}"
+username_list: "قائمة أسماء المستخدمين، افصل بينها باستخدام الفاصلة الإنجليزية (,)"
+username_from_file: "قراءة أسماء المستخدمين من ملف"
+password_separator: "قائمة كلمات المرور، افصل بينها باستخدام الفاصلة الإنجليزية (,)"
+read_passwords: "قراءة كلمات المرور من ملف"
+port_separator: "قائمة المنافذ، افصل بينها باستخدام الفاصلة الإنجليزية (,)"
+time_to_sleep: "مدة الانتظار بين كل طلب وآخر"
+timeout: "مهلة الطلب بالثواني"
+error_target: "لا يمكن تحديد الأهداف"
+error_target_file: "لا يمكن تحديد الأهداف، تعذّر فتح الملف: {0}"
 thread_number_warning:
   فمن الأفضل استخدام عدد الخيط أقل من 100 ، راجع للشغل نحن نواصل
   ...
 settimeout:
   تعيين المهلة إلى {0} ثانية ، إنها كبيرة جدًا ، أليس كذلك؟ بالمناسبة نحن
   نواصل ...
-scan_module_not_found: وحدة المسح هذه [{0}] غير موجودة!
-error_exclude_all: لا يمكنك استبعاد جميع طرق الفحص
+scan_module_not_found: "وحدة الفحص هذه [{0}] غير موجودة!"
+error_exclude_all: "لا يمكن استبعاد جميع الوحدات. يُرجى تحديد أسماء الوحدات المراد استبعادها باستخدام -x."
 upload_no_file: "لم يتم تقديم أي ملف"
 upload_no_file_selected: "لم يتم تحديد أي ملف"
 upload_invalid_filename: "اسم الملف غير صالح"
@@ -56,9 +56,7 @@ method_inputs:
   "أدخل مدخلات الطرق ، على سبيل المثال: ftp_brute_users = test و admin
   & ftp_brute_passwds = read_from_file: /tmp/pass.txt&ftp_brute_port=21"
 error_reading_file: لا يمكن قراءة الملف {0}
-error_username:
-  "لا يمكن تحديد اسم المستخدم (أسماء المستخدمين) ، غير قادر على فتح
-  الملف: {0}"
+error_username: "لا يمكن تحديد أسماء المستخدمين، تعذّر فتح الملف: {0}"
 error_passwords: "لا يمكن تحديد كلمات المرور، تعذّر فتح الملف: {0}"
 error_wordlist: "لا يمكن تحديد الكلمات، تعذّر فتح ملف قائمة الكلمات: {0}"
 found: "تم العثور على {0}! ({1}: {2})"
@@ -69,13 +67,13 @@ file_write_error: الملف "{0}" غير قابل للكتابة!
 library_not_supported: "المكتبة [{0}] غير مدعومة!"
 removing_old_db_records: "جارٍ إزالة السجلات القديمة من قاعدة البيانات للأهداف والوحدات المحددة."
 regrouping_targets: "جارٍ إعادة تجميع الأهداف وفقًا لموارد الأجهزة!"
-scan_method_select: يرجى اختيار طريقة المسح الخاصة بك!
+scan_method_select: "يرجى اختيار طريقة الفحص!"
 remove_temp: إزالة الملفات المؤقتة!
 sorting_results: نتائج الفرز!
 done: تم الانتهاء!
 start_attack: البدء في الهجوم {0} ، {1} من {2}
 module_not_available: هذه الوحدة "{0}" غير متوفرة
-error_platform: للأسف ، يمكن تشغيل هذا الإصدار من البرنامج على Linux / osx / windows.
+error_platform: "للأسف، لا يمكن تشغيل هذا الإصدار من البرنامج إلا على Linux/darwin/freebsd"
 file_saved: "تم حفظ التقرير في {0} وفي قاعدة البيانات"
 python_version_error: إصدار بيثون الخاص بك غير معتمد!
 skip_duplicate_target:
@@ -90,23 +88,19 @@ PASSWORD: كلمه السر
 PORT: منفذ
 TYPE: اكتب
 DESCRIPTION: وصف
-verbose_mode: مستوى وضع verbose (0-5) (افتراضي 0)
+verbose_mode: "تفعيل عرض السجلات المفصلة"
 wrong_hardware_usage: "يجب اختيار أحد هذه الملفات التعريفية لاستخدام موارد الجهاز. (low, normal, high, maximum)"
 invalid_scan_id: "معرّف الفحص غير صالح!"
 compare_scans: "قارن الفحص الحالي بالفحوصات السابقة باستخدام معرّف الفحص الفريد scan_id"
-software_version: عرض نسخة البرنامج
+software_version: "عرض إصدار البرنامج"
 check_updates: فحص التحديثات
-outgoing_proxy:
-  "الاتصالات الصادرة الوكيل (الجوارب). example socks5: 127.0.0.1:9050،
-  socks: //127.0.0.1: 9050 socks5: //127.0.0.1: 9050 or socks4: socks4: //127.0.0.1:
-  9050، authentication: socks: // username: password @ 127.0.0.1 ، socks4: // اسم
-  المستخدم: password@127.0.0.1 ، socks5: // اسم المستخدم: password@127.0.0.1"
+outgoing_proxy: "بروكسي الاتصالات الصادرة (SOCKS). مثال socks5: 127.0.0.1:9050, socks://127.0.0.1:9050 socks5://127.0.0.1:9050 أو socks4: socks4://127.0.0.1:9050, المصادقة: socks://username:password@127.0.0.1, socks4://username:password@127.0.0.1, socks5://username:password@127.0.0.1"
 valid_socks_address:
   "يرجى إدخال عنوان ومنفذ جوارب ساري المفعول. مثال socks5: 127.0.0.1:9050
   ، الجوارب: //127.0.0.1: 9050 ، socks5: //127.0.0.1: 9050 أو socks4: socks4: //127.0.0.1:
   9050 ، المصادقة: socks: // username: password @ 127.0.0.1 ، socks4: // اسم المستخدم:
   password@127.0.0.1 ، socks5: // اسم المستخدم: password@127.0.0.1"
-connection_retries: إعادة المحاولة عند انتهاء مهلة الاتصال (افتراضي 3)
+connection_retries: "عدد المحاولات عند انتهاء مهلة الاتصال (الافتراضي 3)"
 ftp_connectiontimeout: "اتصال ftp {0}: مهلة {1} ، تخطي {2}: {3}"
 login_successful: مسجلا بنجاح!
 login_list_error: مسجّل في بنجاح ، رفض الإذن لقائمة COMMAND!
@@ -130,38 +124,31 @@ ssh_connection_failed:
 port/type: "{0} / {1}"
 port_found: "المضيف: {0} المنفذ: {1} ({2}) تم العثور عليه!"
 target_submitted: الهدف {0} مقدم!
-current_version:
-  أنت تشغل إصدار OWASP Nettacker {0} {1} {2} {6} مع اسم الكود {3} {4}
-  {5}
+current_version: "أنت تستخدم OWASP Nettacker الإصدار {0}{1}{2}{6} بالاسم الرمزي {3}{4}{5}"
 feature_unavailable:
   هذه الميزة غير متوفرة بعد! يرجى تشغيل "بوابة استنساخ https://github.com/OWASP/Nettacker.git
   أو نقطة تثبيت -U OWASP-Nettacker للحصول على الإصدار الأخير.
-available_graph:
-  "بناء رسم بياني لجميع الأنشطة والمعلومات ، يجب عليك استخدام مخرجات
-  HTML. الرسوم البيانية المتاحة: {0}"
+available_graph: "إنشاء رسم بياني لجميع الأنشطة والمعلومات، يجب استخدام مخرجات HTML. الرسوم البيانية المتاحة: {0}"
 graph_output:
   لاستخدام ميزة الرسم البياني يجب أن ينتهي اسم ملف الإخراج الخاص بك بـ
   ".html" أو ".htm"!
-build_graph: بناء الرسم البياني ...
-finish_build_graph: الانتهاء من بناء الرسم البياني!
+build_graph: "جارٍ إنشاء الرسم البياني ..."
+finish_build_graph: "اكتمل إنشاء الرسم البياني!"
 finished_parallel_module_scan: "عملية-{0}|{1}|{2}| اكتمل فحص خيط الوحدة رقم {3} من {4}"
-pentest_graphs: اختراق الرسومات البيانية
-graph_message:
-  هذا الرسم البياني التي تم إنشاؤها بواسطة OWASP Nettacker. يحتوي الرسم
-  البياني على جميع أنشطة الوحدات وخريطة الشبكة والمعلومات الحساسة ، يُرجى عدم مشاركة
-  هذا الملف مع أي شخص إذا لم يكن موثوقًا.
+pentest_graphs: "الرسوم البيانية لاختبار الاختراق"
+graph_message: "تم إنشاء هذا الرسم البياني بواسطة OWASP Nettacker. يحتوي الرسم البياني على جميع أنشطة الوحدات وخريطة الشبكة ومعلومات حساسة. يُرجى عدم مشاركة هذا الملف مع أي شخص غير موثوق."
 nettacker_report: تقرير OWASP Nettacker
 nettacker_version_details: "تفاصيل البرنامج: إصدار OWASP Nettacker {0} [{1}] في {2}"
-no_scan_data_found: "لم يتم العثور على بيانات للفحص"
+no_scan_data_found: "لم يتم العثور على بيانات فحص"
 no_open_ports: لا توجد منافذ مفتوحة!
 no_user_passwords: لم يتم العثور على مستخدم / كلمة مرور!
-loaded_modules: "{0} تم تحميل الوحدات ..."
+loaded_modules: "تم تحميل {0} من الوحدات ..."
 loading_modules: "جارٍ تحميل جميع الوحدات... قد يستغرق ذلك بعض الوقت!"
 loading_profiles: "جارٍ تحميل جميع الملفات التعريفية... قد يستغرق ذلك بعض الوقت!"
 module_profile_full_information: "{0}{1}{2}: {3}"
 graph_module_404: "لم يتم العثور على وحدة الرسم البياني هذه: {0}"
 graph_module_unavailable: وحدة الرسم البياني هذه "{0}" غير متاحة
-ping_before_scan: بينغ قبل مسح المضيف
+ping_before_scan: "إرسال ping إلى المضيف قبل فحصه"
 skipping_target:
   تخطي الهدف بالكامل {0} وطريقة المسح الضوئي {1} بسبب - إجراء الفحص
   قبل إجراء الفحص وفقط لم يستجب!
@@ -204,18 +191,18 @@ all_socks_proxy: وكيل الجوارب
 retries_number: رقم المحاولات
 graph: رسم بياني
 subdomain_found: "تم العثور على نطاق فرعي: {0}"
-select_profile: حدد الملف الشخصي {0}
+select_profile: "اختر الملف التعريفي {0}"
 select_user_agent: "اختر وكيل مستخدم لإرساله مع طلبات HTTP، أو أدخل \"random_user_agent\" لاختيار وكيل مستخدم عشوائي للطلبات."
 send_success_event_from_module: "عملية-{0}|{1}|{2}|خيط الوحدة {3}/{4}|خيط الطلب {5}/{6}|{7}|\nشرط (شروط) النجاح: \n{8}"
 send_unsuccess_event_from_module: "عملية-{0}|{1}|{2}|خيط الوحدة {3}/{4}|خيط الطلب {5}/{6}| فشلت جميع الشروط"
 sending_module_request: "عملية-{0}|{1}|{2}|خيط الوحدة {3}/{4}| جارٍ إرسال الطلب {5} من {6}"
-verbose_event: "فعّل سجل الأحداث التفصيلي للاطلاع على حالة كل خيط"
+verbose_event: "تفعيل سجل الأحداث المفصل للاطلاع على حالة كل خيط"
 no_events_for_report: "لا توجد أحداث لإنشاء تقرير! سيتم تخطي هذا القسم."
 set_hardware_usage: "حدد مستوى استخدام موارد الجهاز أثناء الفحص. (low, normal, high, maximum)"
 show_all_modules: "اعرض جميع الوحدات ومعلوماتها"
 show_all_profiles: "اعرض جميع الملفات التعريفية ومعلوماتها"
 single_process_started: "عملية-{0}| بدأت العملية!"
-profile_404: الملف الشخصي "{0}" غير موجود!
+profile_404: "الملف التعريفي \"{0}\" غير موجود!"
 waiting: بانتظار {0}
 vulnerable: عرضة {0}
 target_vulnerable: "target {0}: {1} عرضة {2}!"
@@ -225,45 +212,43 @@ skip_service_discovery: "تخطي اكتشاف الخدمات قبل الفحص 
 no_live_service_found: "لم يتم العثور على أي خدمة نشطة لإجراء الفحص عليها."
 icmp_need_root_access: "لاستخدام وحدة icmp_scan أو الخيار --ping-before-scan، يجب تشغيل البرنامج بصلاحيات root!"
 API: API
-API_options: خيارات واجهة برمجة التطبيقات
+API_options: "خيارات API"
 start_api_server: بدء خدمة API
 start_multi_process: "تم استيراد {0} من الأهداف ضمن {1} من العمليات."
 start_parallel_module_scan: "عملية-{0}|{1}|{2}| بدأ خيط الوحدة رقم {3} من {4}"
-API_host: عنوان مضيف واجهة برمجة التطبيقات
-API_port: رقم منفذ واجهة برمجة التطبيقات
+API_host: "عنوان مضيف API"
+API_port: "رقم منفذ API"
 API_debug: وضع تصحيح API
-API_access_key: مفتاح الوصول إلى واجهة برمجة التطبيقات
+API_access_key: "مفتاح الوصول إلى API"
 white_list_API: فقط اسمح لمضيفي القائمة البيضاء بالاتصال بواجهة برمجة التطبيقات
-define_white_list:
-  "تعريف مضيفي القائمة البيضاء ، مع فصل ، (أمثلة: 127.0.0.1 ، 192.168.0.1/24
-  ، 10.0.0.1-10.0.0.255)"
+define_white_list: "تحديد مضيفي القائمة البيضاء، افصل بينهم باستخدام الفاصلة الإنجليزية (,) (أمثلة: 127.0.0.1, 192.168.0.1/24, 10.0.0.1-10.0.0.255)"
 invalid_whitelist_ip: "إدخال غير صالح في القائمة البيضاء لـ API: «{0}» (استخدم عنوان IP أو نطاق CIDR أو نطاقًا من عنوان البداية إلى عنوان النهاية)"
 gen_API_access_log: توليد سجل وصول API
-API_access_log_file: سجل اسم الوصول إلى API
+API_access_log_file: "اسم ملف سجل الوصول إلى API"
 API_cert: "شهادة API"
 API_cert_key: "مفتاح شهادة API"
 API_port_int: يجب أن يكون منفذ واجهة برمجة التطبيقات عددًا صحيحًا!
 unknown_ip_input:
   نوع الإدخال غير المعروف ، الأنواع المقبولة هي SINGLE_IPv4 و RANGE_IPv4
   و CIDR_IPv4
-API_key: "* مفتاح واجهة برمجة التطبيقات: {1}"
-ports_int: يجب أن تكون الموانئ صحيحة! (على سبيل المثال 80 | 80،1080 || 80،1080-1300،9000،12000-15000)
+API_key: " * يمكن الوصول إلى API من https://nettacker-api.z3r0d4y.com:{0}/ باستخدام مفتاح API: {1}"
+ports_int: "يجب أن تكون المنافذ أعدادًا صحيحة! (على سبيل المثال 80 || 80,1080 || 80,1080-1300,9000,12000-15000)"
 through_API: من خلال OWASP Nettacker API
 API_invalid: مفتاح API غير صحيح
-unauthorized_IP: IP الخاص بك غير مصرح به
-not_found: غير معثور عليه!
+unauthorized_IP: "عنوان IP الخاص بك غير مصرح له"
+not_found: "غير موجود!"
 no_subdomain_found: "subdomain_scan: لم يتم تأسيس مجال فرعي!"
 viewdns_domain_404: "viewdns_reverse_ip_lookup_scan: لم يتم العثور على نطاق!"
 browser_session_valid: جلسة متصفحك صالحة
-browser_session_killed: جلسة المتصفح الخاص بك قتل
-updating_database: تحديث قاعدة البيانات ...
+browser_session_killed: "تم إنهاء جلسة متصفحك"
+updating_database: "جارٍ تحديث قاعدة البيانات..."
 database_connect_fail: لا يمكن الاتصال بقاعدة البيانات!
 database_connection_failed: "فشل الاتصال بقاعدة البيانات المحددة"
 inserting_report_db: إدخال التقرير إلى قاعدة البيانات
 invalid_database: "يرجى اختيار mysql أو sqlite في ملف الإعدادات"
 invalid_json_type_to_db: "نوع بيانات JSON غير صالح لقاعدة البيانات. سيتم تخطي إرسال البيانات إلى قاعدة البيانات. البيانات: {0}"
 inserting_logs_db: إدخال سجلات إلى قاعدة البيانات
-removing_logs_db: إزالة السجلات القديمة من ديسيبل
+removing_logs_db: "إزالة السجلات القديمة من قاعدة البيانات"
 len_subdomain_found: "{0} تم العثور على نطاق فرعي (نطاقات)!"
 len_domain_found: "{0} تم العثور على المجال (المجالات)!"
 phpmyadmin_dir_404: لم يتم العثور على أي phpmyadmin دير!
@@ -294,10 +279,10 @@ no_response: لا يمكن الحصول على استجابة من الهدف
 category_framework: "الفئة: {0} ، وأطر العمل: {1} تم العثور عليها!"
 nothing_found: لم يتم العثور على شيء في {0} في {1}!
 no_auth: "لم يتم العثور على أي مصادقة في {0}: {1}"
-compare_report_path_filename: "المسار المراد تخزين فيه نتيجة التقرير الخاص بـ مقارنة الفحص"
-no_scan_to_compare: "المعرف الخاص بالفحص الذي يجب مقارنته ليس موجودا"
-compare_report_saved: "نتيجة المقارنة تم حفظها في {0}"
-build_compare_report: "يتم اعداد تقرير المقارنة"
+compare_report_path_filename: "مسار الملف لحفظ تقرير مقارنة الفحوصات"
+no_scan_to_compare: "معرّف الفحص (scan_id) المراد مقارنته غير موجود"
+compare_report_saved: "تم حفظ نتائج المقارنة في {0}"
+build_compare_report: "جارٍ إنشاء تقرير المقارنة"
 finish_build_report: "اكتمل إنشاء تقرير المقارنة"
 user_wordlist: "يتيح للمستخدمين إدخال قائمة كلمات خاصة بهم"
 exclude_ports: "المنافذ المستثناة (مثال: 80 || 80,443|| 1000-1300)"
