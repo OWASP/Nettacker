@@ -727,7 +727,7 @@ payloads:
                   conditions:
                     headers:
                       X-Powered-By:
-                        regex: ^E2 Aegea v(\d+)$\;version:\1
+                        regex: ^E2 Aegea v(\d+)$
                         reverse: false
                   log: Aegea Found, this also implies PHP, jQuery is there
               Affilae:
@@ -1477,7 +1477,7 @@ payloads:
                       reverse: false
                     headers:
                       Arastta:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                       X-Arastta:
                         regex: .*
@@ -3956,7 +3956,7 @@ payloads:
                   conditions:
                     headers:
                       X-Powered-By:
-                        regex: ^CppCMS/([\d.]+)$\;version:\1
+                        regex: ^CppCMS/([\d.]+)$
                         reverse: false
                   log: CppCMS Found
               Craft CMS:
@@ -4922,7 +4922,7 @@ payloads:
                   conditions:
                     headers:
                       x-powered-by:
-                        regex: ^EasyEngine (.*)$\;version:\1
+                        regex: ^EasyEngine (.*)$
                         reverse: false
                   log: EasyEngine Found, this also implies Docker is there
               EasyStore:
@@ -8658,7 +8658,7 @@ payloads:
                         regex: kibana
                         reverse: false
                       kbn-version:
-                        regex: ^([\d.]+)$\;version:\1
+                        regex: ^([\d.]+)$
                         reverse: false
                   log: Kibana Found, this also implies Node.js, Elasticsearch is there
               Kibo Commerce:
@@ -8843,7 +8843,7 @@ payloads:
                       reverse: false
                     headers:
                       X-KoobooCMS-Version:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                   log: Kooboo CMS Found, this also implies Microsoft ASP.NET is there
               Kotisivukone:
@@ -10157,7 +10157,7 @@ payloads:
                   conditions:
                     headers:
                       MicrosoftSharePointTeamServices:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                       SPRequestGuid:
                         regex: .*
@@ -10711,7 +10711,7 @@ payloads:
                   conditions:
                     headers:
                       X-Flow-Powered:
-                        regex: Neos/?(.+)?$\;version:\1
+                        regex: Neos/?(.+)?$
                         reverse: false
                   log: Neos CMS Found, this also implies Neos Flow is there
               Neos Flow:
@@ -10720,7 +10720,7 @@ payloads:
                   conditions:
                     headers:
                       X-Flow-Powered:
-                        regex: Flow/?(.+)?$\;version:\1
+                        regex: Flow/?(.+)?$
                         reverse: false
                   log: Neos Flow Found, this also implies PHP is there
               Nepso:
@@ -10850,7 +10850,7 @@ payloads:
                   conditions:
                     headers:
                       Server:
-                        regex: nginx(?:/([\d.]+))?\;version:\1
+                        regex: nginx(?:/([\d.]+))?
                         reverse: false
                       X-Fastcgi-Cache:
                         regex: .*
@@ -11417,7 +11417,7 @@ payloads:
                   conditions:
                     headers:
                       OracleCommerceCloud-Version:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                   log: Oracle Commerce Cloud Found
               Oracle Dynamic Monitoring Service:
@@ -11618,10 +11618,10 @@ payloads:
                       reverse: false
                     headers:
                       X-PHPFusion:
-                        regex: (.+)$\;version:\1
+                        regex: (.+)$
                         reverse: false
                       X-Powered-By:
-                        regex: PHPFusion (.+)$\;version:\1
+                        regex: PHPFusion (.+)$
                         reverse: false
                   log: PHPFusion Found, this also implies PHP, MySQL is there
               PIXIjs:
@@ -12691,7 +12691,7 @@ payloads:
                         regex: PUBLICCMS_USER
                         reverse: false
                       X-Powered-PublicCMS:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                   log: Public CMS Found, this also implies Java is there
               Pulse Secure:
@@ -14479,7 +14479,7 @@ payloads:
                   conditions:
                     headers:
                       X-Powered-By:
-                        regex: ^ShopFA ([\d.]+)$\;version:\1
+                        regex: ^ShopFA ([\d.]+)$
                         reverse: false
                   log: Shopfa Found
               Shopify:
@@ -14589,13 +14589,13 @@ payloads:
                       reverse: false
                     headers:
                       sw-context-token:
-                        regex: ^[\w]{{32}}$\;version:6
+                        regex: ^[\w]{{32}}$
                         reverse: false
                       sw-invalidation-states:
                         regex: \;version:6
                         reverse: false
                       sw-language-id:
-                        regex: ^[a-fA-F0-9]{{32}}$\;version:6
+                        regex: ^[a-fA-F0-9]{{32}}$
                         reverse: false
                       sw-version-id:
                         regex: \;version:6
@@ -15824,7 +15824,7 @@ payloads:
                   conditions:
                     headers:
                       X-Generator:
-                        regex: Sulu/?(.+)?$\;version:\1
+                        regex: Sulu/?(.+)?$
                         reverse: false
                   log: Sulu Found, this also implies Symfony is there
               Sumo:
@@ -17291,7 +17291,7 @@ payloads:
                       reverse: false
                     headers:
                       X-Umbraco-Version:
-                        regex: ^(.+)$\;version:\1
+                        regex: ^(.+)$
                         reverse: false
                   log: Umbraco Found, this also implies Microsoft ASP.NET is there
               Umso:
@@ -18045,7 +18045,7 @@ payloads:
                   conditions:
                     headers:
                       Server:
-                        regex: ^Warp/(\d+(?:\.\d+)+)?$\;version:\1
+                        regex: ^Warp/(\d+(?:\.\d+)+)?$
                         reverse: false
                   log: Warp Found, this also implies Haskell is there
               Weaver Xtreme:
