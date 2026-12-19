@@ -40,6 +40,6 @@ payloads:
               regex: '\A200\Z'
               reverse: false
             content:
-              regex: '\.css\?ver=(\d+\.\d+(?:\.\d+)*)(?=["''\s&#>]|$)'
+              regex: '\.css\?ver=(\d+\.[0-9](?:\.\d+)*)(?=["''\s&#>]|$)'
               reverse: false
           log: "response_dependent['content']"

@@ -107,8 +107,8 @@ def test_requires_exact_http_200_and_logs_content(step):
     "version",
     [
         "6.4.3",
-        "6.10.1",
-        "6.10.10",
+        "6.1.1",
+        "6.1.10",
         "6.8",
         "6.4",
     ],
@@ -119,8 +119,8 @@ def test_extracts_valid_wordpress_versions(content_regex, version):
 
 
 def test_extracts_version_followed_by_query_param(content_regex):
-    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10.1&foo=bar" />'
-    assert extract_version(content_regex, body) == "6.10.1"
+    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.1.10&foo=bar" />'
+    assert extract_version(content_regex, body) == "6.1.10"
 
 
 # ---------------------------------------------------------------------------
@@ -132,8 +132,8 @@ def test_extracts_version_followed_by_query_param(content_regex):
     "body",
     [
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6x4y3" />',
-        '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6x10y1" />',
-        '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10x1" />',
+        '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10.1" />',
+        '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.1x1" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=latest" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css" />',
         '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=" />',
@@ -150,17 +150,17 @@ def test_rejects_invalid_or_missing_versions(content_regex, body):
 
 
 def test_http_200_with_version_matches(step):
-    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10.1" />'
+    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.1.10" />'
     result = response_conditions_matched(step, make_response(200, body))
     assert result
     assert result["status_code"] == ["200"]
-    assert result["content"] == ["6.10.1"]
-    assert result["log"] == "6.10.1"
+    assert result["content"] == ["6.1.10"]
+    assert result["log"] == "6.1.10"
 
 
 @pytest.mark.parametrize("status_code", [404, 403, 500, 2000, 5200])
 def test_non_200_with_version_does_not_match(step, status_code):
-    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.10.1" />'
+    body = '<link rel="stylesheet" href="/wp-admin/css/install.min.css?ver=6.1.10" />'
     assert response_conditions_matched(step, make_response(status_code, body)) == {}
 
 
