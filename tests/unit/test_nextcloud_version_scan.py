@@ -209,6 +209,12 @@ def test_reports_versionstring_for_other_states(content_regex, body, expected):
         # Rebranded Nextcloud before 20 (no extendedSupport key): not detected
         # (documented limitation).
         status_body("16.0.11.1", "16.0.11", productname="Acme Cloud", extended=False),
+        # Terminal control characters inside versionstring (ESC sequence, newline,
+        # carriage return, DEL) must not reach the logged output.
+        '{"versionstring":"31.0.14\x1b[2J\x1b[H","edition":"","productname":"Nextcloud"}',
+        '{"versionstring":"31.0.14\nfake line","edition":"","productname":"Nextcloud"}',
+        '{"versionstring":"31.0.14\r","edition":"","productname":"Nextcloud"}',
+        '{"versionstring":"31.0.14\x7f","edition":"","productname":"Nextcloud"}',
         # Empty version values.
         '{"installed":true,"version":"","versionstring":"","edition":"","productname":"Nextcloud"}',
         # Unrelated status.php / status pages.
