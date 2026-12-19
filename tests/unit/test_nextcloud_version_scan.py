@@ -168,6 +168,7 @@ def test_reports_versionstring_for_installed_instances(content_regex, body, expe
         ),
         # Pre-release version strings.
         (status_body("33.0.0.8", "33.0.0 RC2"), "33.0.0 RC2"),
+        (status_body("28.0.0.5", "28.0.0 beta 1"), "28.0.0 beta 1"),
         # Rebranded name containing a JSON-escaped double quote.
         (
             '{"installed":true,"maintenance":false,"needsDbUpgrade":false,'
@@ -215,6 +216,9 @@ def test_reports_versionstring_for_other_states(content_regex, body, expected):
         '{"versionstring":"31.0.14\nfake line","edition":"","productname":"Nextcloud"}',
         '{"versionstring":"31.0.14\r","edition":"","productname":"Nextcloud"}',
         '{"versionstring":"31.0.14\x7f","edition":"","productname":"Nextcloud"}',
+        # C1 control (U+009B, CSI) and a Unicode bidi override must not match either.
+        '{"versionstring":"31.0.14\u009b2J","edition":"","productname":"Nextcloud"}',
+        '{"versionstring":"31.0.14\u202e","edition":"","productname":"Nextcloud"}',
         # Empty version values.
         '{"installed":true,"version":"","versionstring":"","edition":"","productname":"Nextcloud"}',
         # Unrelated status.php / status pages.

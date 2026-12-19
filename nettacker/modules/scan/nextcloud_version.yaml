@@ -47,10 +47,11 @@ payloads:
             # ownCloud (edition "Community"/"Enterprise", no extendedSupport) is excluded.
             # The lookahead checks the version starts with digits and a dot without a
             # second pass over the same characters, so an unterminated version string
-            # fails in linear time. Control characters (\x00-\x1f, \x7f) are excluded so
-            # a hostile reply can't put terminal escape codes into the logged version.
+            # fails in linear time. The version may only contain printable ASCII except
+            # the quote (\x20-\x7e), so a hostile reply can't put C0/C1 control characters
+            # (terminal escape codes) or other Unicode into the logged version.
             # Rebranded names may contain JSON escapes like \".
             content:
-              regex: '"versionstring"\s*:\s*"((?=\d+\.\d)[^"\x00-\x1f\x7f]*)"\s*,\s*"edition"\s*:\s*""\s*,\s*"productname"\s*:\s*(?:"Nextcloud"|"(?:[^"\\]|\\.)*"\s*,\s*"extendedSupport"\s*:)'
+              regex: '"versionstring"\s*:\s*"((?=\d+\.\d)[\x20\x21\x23-\x7e]*)"\s*,\s*"edition"\s*:\s*""\s*,\s*"productname"\s*:\s*(?:"Nextcloud"|"(?:[^"\\]|\\.)*"\s*,\s*"extendedSupport"\s*:)'
               reverse: false
           log: "response_dependent['content']"
