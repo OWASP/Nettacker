@@ -81,3 +81,14 @@ def test_omitted_whitelist_stays_unrestricted(start_api):
 
     start_api.assert_called_once()
     assert start_api.call_args.args[0].api_client_whitelisted_ips == []
+
+
+def test_many_modules_sorting_before_all(start_api):
+    # "all" ends up 11th once sorted, outside the 10 names shown in the -x help text
+    modules = {f"aaa_{number}_scan": {"profiles": ["scan"]} for number in range(10)}
+    modules["all"] = {}
+
+    with patch.object(ArgParser, "load_modules", return_value=modules):
+        parse()
+
+    start_api.assert_called_once()
