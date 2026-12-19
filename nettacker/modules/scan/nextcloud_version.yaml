@@ -45,7 +45,10 @@ payloads:
             # is "Nextcloud", or, for instances rebranded through the theming app, when
             # the Nextcloud-only "extendedSupport" key follows (Nextcloud 20 and later).
             # ownCloud (edition "Community"/"Enterprise", no extendedSupport) is excluded.
+            # The lookahead checks the version starts with digits and a dot without a
+            # second pass over the same characters, so an unterminated version string
+            # fails in linear time. Rebranded names may contain JSON escapes like \".
             content:
-              regex: '"versionstring"\s*:\s*"(\d+\.\d+(?:\.\d+)*[^"]*)"\s*,\s*"edition"\s*:\s*""\s*,\s*"productname"\s*:\s*(?:"Nextcloud"|"[^"]*"\s*,\s*"extendedSupport"\s*:)'
+              regex: '"versionstring"\s*:\s*"((?=\d+\.\d)[^"]*)"\s*,\s*"edition"\s*:\s*""\s*,\s*"productname"\s*:\s*(?:"Nextcloud"|"(?:[^"\\]|\\.)*"\s*,\s*"extendedSupport"\s*:)'
               reverse: false
           log: "response_dependent['content']"

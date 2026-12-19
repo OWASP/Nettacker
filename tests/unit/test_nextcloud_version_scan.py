@@ -19,6 +19,7 @@ and unrelated ``status.php`` responses.
 """
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -167,6 +168,13 @@ def test_reports_versionstring_for_installed_instances(content_regex, body, expe
         ),
         # Pre-release version strings.
         (status_body("33.0.0.8", "33.0.0 RC2"), "33.0.0 RC2"),
+        # Rebranded name containing a JSON-escaped double quote.
+        (
+            '{"installed":true,"maintenance":false,"needsDbUpgrade":false,'
+            '"version":"31.0.14.1","versionstring":"31.0.14","edition":"",'
+            '"productname":"Acme \\"Cloud\\"","extendedSupport":true}',
+            "31.0.14",
+        ),
         # Pretty-printed JSON (e.g. re-serialised by a proxy).
         (
             '{\n  "installed": true,\n  "version": "31.0.14.1",\n  "versionstring": "31.0.14",\n'
@@ -213,3 +221,12 @@ def test_reports_versionstring_for_other_states(content_regex, body, expected):
 )
 def test_no_false_positive_match(content_regex, body):
     assert re.findall(content_regex, body) == []
+
+
+def test_unterminated_long_version_fails_fast(content_regex):
+    # A hostile reply with a huge version string and no closing quote must not
+    # make the regex backtrack over the digits again and again.
+    body = '"versionstring":"1.' + "1" * 64000
+    start = time.perf_counter()
+    assert re.findall(content_regex, body) == []
+    assert time.perf_counter() - start < 0.5
