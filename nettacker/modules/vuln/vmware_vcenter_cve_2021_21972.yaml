@@ -1,0 +1,68 @@
+info:
+  name: vmware_vcenter_cve_2021_21972_vuln
+  author: Akshat Saxena
+  severity: 9.8
+  description: >
+    CVE-2021-21972 (CVSS 9.8, CISA KEV) is an unauthenticated remote code execution
+    vulnerability in the vRealize Operations (vROps) plugin that ships by default with the
+    VMware vSphere Client (HTML5) in vCenter Server. An unauthenticated attacker who can
+    reach the vCenter HTTPS interface can upload a crafted file through
+    /ui/vropspluginui/rest/services/uploadova and achieve code execution on the host.
+    Affected versions are vCenter Server 7.0 before 7.0 U1c, 6.7 before 6.7 U3l and 6.5
+    before 6.5 U3n. This module is non-destructive - it only sends an unauthenticated GET to
+    the plugin's /ui/vropspluginui/rest/services/getstatus status endpoint and confirms the
+    vulnerable vROps plugin is still exposed. It does not reach the upload endpoint, upload a
+    file, or execute code.
+  reference:
+    - https://nvd.nist.gov/vuln/detail/CVE-2021-21972
+    - https://www.vmware.com/security/advisories/VMSA-2021-0002.html
+    - https://swarm.ptsecurity.com/unauth-rce-vmware/
+    - https://github.com/projectdiscovery/nuclei-templates/blob/main/http/cves/2021/CVE-2021-21972.yaml
+  profiles:
+    - vuln
+    - http
+    - critical_severity
+    - cve
+    - cve2021
+    - cisa_kev
+    - vmware
+    - vcenter
+    - rce
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/{{paths}}"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              paths:
+                - "ui/vropspluginui/rest/services/getstatus"
+              schema:
+                - "https"
+                - "http"
+              ports:
+                - 443
+                - 80
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            content:
+              regex: "(Install|Config) Final Progress"
+              reverse: false
+            headers:
+              Set-Cookie:
+                regex: "VSPHERE-UI-JSESSIONID"
+                reverse: false
