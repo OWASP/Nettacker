@@ -73,7 +73,7 @@ sorting_results: نتائج الفرز!
 done: تم الانتهاء!
 start_attack: البدء في الهجوم {0} ، {1} من {2}
 module_not_available: هذه الوحدة "{0}" غير متوفرة
-error_platform: "للأسف، لا يمكن تشغيل هذا الإصدار من البرنامج إلا على Linux/darwin/freebsd"
+error_platform: "للأسف، لا يمكن تشغيل هذا الإصدار من البرنامج إلا على Linux/darwin/freebsd/windows"
 file_saved: "تم حفظ التقرير في {0} وفي قاعدة البيانات"
 python_version_error: إصدار بيثون الخاص بك غير معتمد!
 skip_duplicate_target:
@@ -94,7 +94,7 @@ invalid_scan_id: "معرّف الفحص غير صالح!"
 compare_scans: "قارن الفحص الحالي بالفحوصات السابقة باستخدام معرّف الفحص الفريد scan_id"
 software_version: "عرض إصدار البرنامج"
 check_updates: فحص التحديثات
-outgoing_proxy: "بروكسي الاتصالات الصادرة (SOCKS). مثال socks5: 127.0.0.1:9050, socks://127.0.0.1:9050 socks5://127.0.0.1:9050 أو socks4: socks4://127.0.0.1:9050, المصادقة: socks://username:password@127.0.0.1, socks4://username:password@127.0.0.1, socks5://username:password@127.0.0.1"
+outgoing_proxy: "بروكسي الاتصالات الصادرة (SOCKS). مثال socks5: 127.0.0.1:9050, socks://127.0.0.1:9050 socks5://127.0.0.1:9050 أو socks4: socks4://127.0.0.1:9050, المصادقة: socks://username:password@127.0.0.1:9050, socks4://username:password@127.0.0.1:9050, socks5://username:password@127.0.0.1:9050"
 valid_socks_address:
   "يرجى إدخال عنوان ومنفذ جوارب ساري المفعول. مثال socks5: 127.0.0.1:9050
   ، الجوارب: //127.0.0.1: 9050 ، socks5: //127.0.0.1: 9050 أو socks4: socks4: //127.0.0.1:
