@@ -1,0 +1,47 @@
+info:
+  name: prometheus_version_scan
+  author: Moksh Vatsa
+  severity: 3
+  description: Prometheus version scan - detects Prometheus via the unauthenticated /api/v1/status/buildinfo endpoint and reports its version.
+  reference:
+    - https://prometheus.io/
+    - https://prometheus.io/docs/prometheus/latest/querying/api/#build-information
+  profiles:
+    - scan
+    - http
+    - prometheus
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/api/v1/status/buildinfo"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+                - 9090
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            content:
+              regex: '"status"\s*:\s*"success"(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,400}}?"data"\s*:\s*\{{(?=(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,4000}}?"revision"\s*:\s*"[^"]+")(?:"(?:[^"\\]|\\.)*"|[^"{{}}]){{0,4000}}?"version"\s*:\s*"([^"]+)"'
+              reverse: false
+          log: "response_dependent['content']"
