@@ -51,3 +51,24 @@ def test_get_logs_csv_empty_data(mock_logs_to_report_json, client):
     assert response.status_code == 404
     assert response.json["status"] == "error"
     assert response.json["msg"] == "No scan data found"
+
+
+@pytest.mark.parametrize(
+    ("query_string", "expected_page"),
+    [
+        ("", 1),
+        ("&page=", 1),
+        ("&page=abc", 1),
+        ("&page=0", 1),
+        ("&page=-3", 1),
+        ("&page=1", 1),
+        ("&page=2", 2),
+        ("&page=7", 7),
+    ],
+)
+@patch("nettacker.api.engine.search_logs", return_value=[])
+def test_search_logs_passes_one_based_page(mock_search_logs, client, query_string, expected_page):
+    response = client.get(f"/logs/search?key={API_KEY}&q=host{query_string}")
+
+    assert response.status_code == 200
+    mock_search_logs.assert_called_once_with(expected_page, "host")
