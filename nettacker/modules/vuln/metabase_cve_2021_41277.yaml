@@ -2,7 +2,7 @@ info:
   name: metabase_cve_2021_41277_vuln
   author: Syed Suzain
   severity: 10
-  description: Metabase versions 0.40.0 to 0.40.4 (open-source) and 1.40.0 to 1.40.4 (enterprise) are vulnerable to unauthenticated Local File Inclusion via the /api/geojson endpoint. The url parameter is passed to the server file-fetching logic without scheme or path validation, allowing an attacker to read arbitrary files using a file:// URI. CISA KEV listed.
+  description: CVE-2021-41277 is an unauthenticated Local File Inclusion vulnerability in Metabase. Versions 0.40.0 through 0.40.4 (open-source) and 1.40.0 through 1.40.4 (enterprise) pass the `url` parameter of the `/api/geojson` endpoint to server-side file-fetching logic without validating the scheme or path. An attacker can use a `file://` URI to read arbitrary files on the server. CISA lists this vulnerability in its Known Exploited Vulnerabilities (KEV) catalog.
   reference:
     - https://nvd.nist.gov/vuln/detail/CVE-2021-41277
     - https://github.com/metabase/metabase/security/advisories/GHSA-w73v-6p7p-fpfr
