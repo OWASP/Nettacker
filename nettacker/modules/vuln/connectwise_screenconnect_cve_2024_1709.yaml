@@ -1,0 +1,494 @@
+info:
+  name: connectwise_screenconnect_cve_2024_1709_vuln
+  author: coder-Yash886
+  severity: 10.0
+  description: >
+    Checks ConnectWise ScreenConnect before 23.9.8 for CVE-2024-1709
+    authentication bypass via the SetupWizard.aspx/ alternate path.
+  reference:
+    - https://nvd.nist.gov/vuln/detail/CVE-2024-1709
+    - https://www.cisa.gov/news-events/alerts/2024/02/22/cisa-adds-one-known-exploited-connectwise-vulnerability-cve-2024-1709-catalog
+    - https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass
+  profiles:
+    - vuln
+    - http
+    - critical_severity
+    - cve
+    - cve2024
+    - cisa_kev
+    - connectwise
+    - screenconnect
+    - auth_bypass
+
+payloads:
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 80
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_http_80
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 80
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_http_80
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 443
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_http_443
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 443
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_http_443
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 8040
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_http_8040
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 8040
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_http_8040
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 8041
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_http_8041
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+              ports:
+                - 8041
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_http_8041
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 80
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_https_80
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 80
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_https_80
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 443
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_https_443
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 443
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_https_443
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 8040
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_https_8040
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 8040
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_https_8040
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
+
+  - library: http
+    steps:
+      # Baseline: the canonical setup page is redirected or denied once the instance is configured.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 8041
+        response:
+          save_to_temp_events_only: screenconnect_setup_baseline_https_8041
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "^(?:301|302|303|307|308|401|403)$"
+              reverse: false
+      # Only report the alternate path when the canonical baseline above was protected.
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/SetupWizard.aspx/?baseline=dependent_on_temp_event[0]['status_code'][0]"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "https"
+              ports:
+                - 8041
+        response:
+          dependent_on_temp_event: screenconnect_setup_baseline_https_8041
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            url:
+              regex: "[?&]baseline=(?:301|302|303|307|308|401|403)(?:&|$)"
+              reverse: false
+            content:
+              regex: '(?s)\A(?=.*SetupWizard)(?=.*ConnectWise)'
+              reverse: false
