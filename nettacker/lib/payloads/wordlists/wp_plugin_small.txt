@@ -26,6 +26,7 @@ backwpup
 bbpress
 bezahlcode-generator
 booking
+bricks
 cac-featured-content
 catalog
 category-grid-view-gallery
@@ -242,6 +243,7 @@ wp-people
 wp-property
 wp-publication-archive
 wp-realty
+wp-rocket
 wp-safe-search
 wp-shopping-cart
 wp-spamfree
