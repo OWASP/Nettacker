@@ -1,0 +1,43 @@
+info:
+  name: x_aspnet_version_scan
+  author: OWASP Nettacker Team
+  severity: 3
+  description: Reports the ASP.NET version disclosed by the X-AspNet-Version response header.
+  reference:
+    - https://learn.microsoft.com/en-us/dotnet/api/system.web.configuration.httpruntimesection.enableversionheader?view=netframework-4.8.1
+  profiles:
+    - scan
+    - http
+    - aspnet
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+        response:
+          condition_type: and
+          conditions:
+            headers:
+              X-AspNet-Version:
+                regex: '^[ \t]*([0-9]+(?:\.[0-9]+){{1,3}})[ \t]*$'
+                reverse: false
+          log: "response_dependent['headers']['X-AspNet-Version']"

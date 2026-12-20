@@ -23,7 +23,7 @@ jobs:
   # Code quality checks.
   pre-commit:
     name: Run pre-commit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,7 +46,7 @@ jobs:
       - pre-commit
     permissions:
       security-events: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -67,11 +67,11 @@ jobs:
           category: /language:${{ matrix.language }}
 
   # Code tests.
-  run-tests:
-    name: Run tests
+  run-unit-tests:
+    name: Run unit tests
     needs:
       - pre-commit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -90,15 +90,52 @@ jobs:
         run: |
           poetry install --with test
 
-      - name: Run tests
+      - name: Run unit tests
         run: |
           poetry run pytest
+
+  run-integration-tests:
+    name: Run integration tests
+    needs:
+      - pre-commit
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          cache: poetry
+          cache-dependency-path: poetry.lock
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: poetry install --with test
+
+      - name: Start vulnerable lab
+        run: docker compose -f tests/integration/docker-compose.yml up -d --build --wait
+
+      - name: Run integration tests
+        run: poetry run pytest tests/integration --no-cov -o addopts= -n0
+
+      - name: Show lab logs
+        if: failure()
+        run: docker compose -f tests/integration/docker-compose.yml logs --no-color
+
+      - name: Stop lab
+        if: always()
+        run: docker compose -f tests/integration/docker-compose.yml down -v
 
   build-package:
     name: Build package
     needs:
-      - run-tests
-    runs-on: ubuntu-24.04
+      - run-unit-tests
+      - run-integration-tests
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -145,7 +182,7 @@ jobs:
       matrix:
         os:
           - macos-latest
-          - ubuntu-24.04
+          - ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -186,8 +223,8 @@ jobs:
   test-docker-image:
     name: Test Docker image
     needs:
-      - run-tests
-    runs-on: ubuntu-24.04
+      - run-unit-tests
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -237,14 +274,14 @@ jobs:
   test-docker-image-build:
     name: Test Docker ${{ matrix.docker-version }} image build
     needs:
-      - run-tests
-    runs-on: ubuntu-24.04
+      - run-unit-tests
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         docker-version:
-          - '27.5.0-1~ubuntu.24.04~noble'
-          - '26.1.4-1~ubuntu.24.04~noble'
-          - '26.0.0-1~ubuntu.24.04~noble'
+          - '29.10.1-1~ubuntu.26.04~resolute'
+          - '29.6.2-1~ubuntu.26.04~resolute'
+          - '29.3.1-1~ubuntu.26.04~resolute'
     steps:
       - name: Uninstall pre-installed Docker
         run: |
@@ -282,7 +319,7 @@ jobs:
     needs:
       - test-docker-image
       - test-docker-image-build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -315,7 +352,7 @@ jobs:
     needs:
       - test-docker-image
       - test-docker-image-build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -353,7 +390,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Get package artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -379,7 +416,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Get package artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333

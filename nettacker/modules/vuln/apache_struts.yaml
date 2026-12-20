@@ -19,7 +19,7 @@ payloads:
           User-Agent: "{user_agent}"
           Content-Type:
             nettacker_fuzzer:
-              input_format: "#context['com.opensymphony.xwork2.dispatcher.HttpServletResponse'].addHeader({{random_string}},{{random_string}}"
+              input_format: "#context['com.opensymphony.xwork2.dispatcher.HttpServletResponse'].addHeader('{{random_string}}','{{random_string}}'"
               suffix: ")}}.multipart/form-data"
               prefix: "%{{"
               interceptors:
