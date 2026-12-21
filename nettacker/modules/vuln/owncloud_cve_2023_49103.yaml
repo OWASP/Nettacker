@@ -2,7 +2,7 @@ info:
   name: owncloud_cve_2023_49103_vuln
   author: Moksh Vatsa
   severity: 9
-  description: ownCloud graphapi ships a third-party test file that calls phpinfo() and is reachable without authentication, disclosing the PHP configuration and every environment variable. On containerised deployments those variables commonly include the admin password, license key and mail/S3/Redis credentials, so this is effectively a pre-authentication secret disclosure. Affects graphapi 0.2.x before 0.2.1 and 0.3.x before 0.3.1 (bundled with ownCloud before 10.13.1). Added to the CISA Known Exploited Vulnerabilities catalog on 2023-11-30 and exploited at scale within days of disclosure.
+  description: "CVE-2023-49103: Unauthenticated phpinfo() disclosure in the ownCloud graphapi app exposing PHP environment variables, which on containerised deployments commonly leak admin credentials, license keys, and mail/S3/Redis secrets. Affects graphapi 0.2.x (before 0.2.1) and 0.3.x (before 0.3.1), bundled with ownCloud before 10.13.1. Listed on the CISA Known Exploited Vulnerabilities catalog."
   reference:
     - https://nvd.nist.gov/vuln/detail/CVE-2023-49103
     - https://owncloud.com/security-advisories/disclosure-of-sensitive-credentials-and-configuration-in-containerized-deployments/
