@@ -372,7 +372,7 @@ def compare_scans():
     """
     compare two scans through the API
     Returns:
-        Success if the comparision is successfull and report is saved and error if not.
+        Success if the comparison is successful and report is saved and error if not.
     """
     api_key_is_valid(app, flask_request)
 

@@ -430,7 +430,7 @@ def sort_dictionary(dictionary):
 
 def sanitize_path(path):
     """
-    Sanitize the file path to preven unathorized access
+    Sanitize the file path to prevent unauthorized access
     Args:
         path: filepath(user input)
 

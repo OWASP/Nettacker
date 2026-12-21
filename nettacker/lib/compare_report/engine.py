@@ -6,7 +6,7 @@ from nettacker.lib.graph.d3_tree_v1.engine import escape_for_html_js
 
 def build_report(compare_result):
     """
-    generate a report based on result of comparision b/w scans
+    generate a report based on result of comparison b/w scans
 
     Args:
         compare_result: dict with result of the compare

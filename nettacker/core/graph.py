@@ -55,7 +55,7 @@ def build_compare_report(compare_results):
     """
     build the compare report
     Args:
-        compare_results: Final result of the comparision(dict)
+        compare_results: Final result of the comparison(dict)
     Returns:
         report in html format
     """
@@ -321,7 +321,7 @@ def create_report(options, scan_id):
 
 def create_compare_report(options, scan_id):
     """
-    if compare_id is given then create the report of comparision b/w scans
+    if compare_id is given then create the report of comparison b/w scans
     Args:
         options: parsing options
         scan_id: scan unique id
