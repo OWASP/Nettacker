@@ -3,16 +3,8 @@ info:
   author: Paarth Pandey
   severity: 9.1
   description: >
-    Vite dev server virtual module (__vite-browser-external) fails to escape
-    module identifiers embedded into generated JavaScript template literals,
-    allowing unauthenticated remote code injection and server-side evaluation
-    on network-exposed dev servers (--host or server.host). Affects Vite
-    4.0.0-6.4.5, 7.0.0-7.3.7, 8.0.0-8.1.6, 8.2.0-8.2.4, and 8.3.0-8.3.6 (with
-    unpatched Rolldown). Fixed in 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7.
-    Detection limitations: only network-exposed Vite dev servers are affected
-    (production builds and vite preview are not); targets that restrict Host
-    headers via server.allowedHosts may return 403 when scanned by hostname
-    instead of IP; Vite 8 vulnerability depends on the bundled Rolldown build.
+    CVE-2026-140097 is a critical code injection vulnerability in network-exposed
+    Vite development servers that allows unauthenticated remote code execution.
   reference:
     - https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
     - https://nvd.nist.gov/vuln/detail/CVE-2026-140097
