@@ -337,3 +337,14 @@ def test_create_report_with_graph_name(
                 }
             ],
         )
+
+
+def test_csv_writer_no_double_crlf(tmp_path):
+    import csv
+
+    csv_file = tmp_path / "sample.csv"
+    with csv_file.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["target", "port"])
+        writer.writeheader()
+        writer.writerow({"target": "127.0.0.1", "port": 80})
+    assert b"\r\r\n" not in csv_file.read_bytes()
