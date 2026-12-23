@@ -1,0 +1,51 @@
+info:
+  name: keycloak_version_scan
+  author: Moksh Vatsa
+  severity: 3
+  description: "Keycloak identity server detection: identifies Keycloak Identity and Access Management deployments. Helps security teams inventory exposed Keycloak instances for authentication-posture review and patch tracking."
+  reference:
+    - https://www.keycloak.org/
+    - https://openid.net/specs/openid-connect-discovery-1_0.html
+  profiles:
+    - scan
+    - http
+    - keycloak
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/{{paths}}"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              paths:
+                - "realms/master/.well-known/openid-configuration"
+                - "auth/realms/master/.well-known/openid-configuration"
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+                - 8080
+                - 8443
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: "200"
+              reverse: false
+            content:
+              regex: '"issuer"\s*:\s*"[^"]+/realms/master"'
+              reverse: false
+          log: "response_dependent['url']"
