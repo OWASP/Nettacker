@@ -237,6 +237,7 @@ environment.
 | `adobe_coldfusion_cve_2023_26360_vuln` | Probes Adobe ColdFusion for CVE-2023-26360 arbitrary file read by requesting the internal `password.properties` file. |
 | `adobe_coldfusion_cve_2026_48282_vuln` | Probes Adobe ColdFusion RDS for CVE-2026-48282 path traversal by attempting to read a standard operating-system file. |
 | `aiohttp_cve_2024_23334_vuln` | Checks aiohttp static-file handling for CVE-2024-23334 directory traversal and arbitrary file read. |
+| `apache_airflow_cve_2020_13927_vuln` | Checks whether the Apache Airflow Experimental REST API answers an unauthenticated request (CVE-2020-13927) by requesting the read-only `/api/experimental/test` endpoint. |
 | `apache_cve_2021_41773_vuln` | Checks Apache HTTP Server 2.4.49 for CVE-2021-41773 path traversal and file disclosure. |
 | `apache_cve_2021_42013_vuln` | Probes Apache HTTP Server 2.4.50 for CVE-2021-42013 path traversal by attempting to read `/etc/passwd`. |
 | `apache_roller_cve_2026_129448_vuln` | Checks Apache Roller for CVE-2026-129448 insecure deserialization via XML-RPC |
