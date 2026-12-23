@@ -1,4 +1,5 @@
 import poplib
+from contextlib import suppress
 
 from nettacker.core.lib.base import BaseEngine, BaseLibrary
 
@@ -8,9 +9,15 @@ class Pop3Library(BaseLibrary):
 
     def brute_force(self, host, port, username, password, timeout):
         connection = self.client(host, port=port, timeout=timeout)
-        connection.user(username)
-        connection.pass_(password)
-        connection.quit()
+
+        try:
+            connection.user(username)
+            connection.pass_(password)
+            connection.quit()
+        except Exception:
+            with suppress(Exception):
+                connection.close()
+            raise
 
         return {
             "host": host,
