@@ -81,3 +81,11 @@ def test_omitted_whitelist_stays_unrestricted(start_api):
 
     start_api.assert_called_once()
     assert start_api.call_args.args[0].api_client_whitelisted_ips == []
+
+
+@pytest.mark.parametrize("retries", ["0", "-1"])
+def test_retries_below_one_is_rejected(start_api, retries):
+    """--retries 0 runs no attempt at all, which used to crash each step thread."""
+    with pytest.raises(SystemExit) as exit_info:
+        parse("--retries", retries)
+    assert exit_info.value.code == 1
