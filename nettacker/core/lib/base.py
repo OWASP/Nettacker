@@ -285,6 +285,9 @@ class BaseEngine(ABC):
             sub_step = self.replace_dependent_values(sub_step, temp_event)
 
         action = getattr(self.library(), backup_method)
+        # A configuration with no attempts at all leaves the response unset, which used to
+        # raise UnboundLocalError inside the step thread and lose the event silently.
+        response: list = []
         for _i in range(options["retries"]):
             try:
                 response = action(**sub_step)
