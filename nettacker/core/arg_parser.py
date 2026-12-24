@@ -520,6 +520,18 @@ class ArgParser(ArgumentParser):
         # Checking Requirements
         options = self.api_arguments or self.parse_args()
 
+        # --retries is the number of attempts a scan step makes, so zero leaves the step
+        # without a response at all. Reject it here, where both the CLI and the API pass.
+        try:
+            retries = int(options.retries)
+        except (TypeError, ValueError):
+            die_failure("--retries must be a whole number of attempts, 1 or more")
+        if retries < 1:
+            die_failure(
+                "--retries must be at least 1; each scan step makes at most that many attempts"
+            )
+        options.retries = retries
+
         if options.language not in self.languages:
             die_failure("Please select one of these languages {0}".format(self.languages))
 
