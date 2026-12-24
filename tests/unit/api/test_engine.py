@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 
+import netaddr
 import pytest
 
 from nettacker.api.engine import app
@@ -41,6 +42,29 @@ def test_get_results_csv_empty_data(mock_create_connection, mock_get_logs, clien
     assert response.status_code == 404
     assert response.json["status"] == "error"
     assert response.json["msg"] == "No scan data found"
+
+
+@pytest.mark.parametrize(
+    ("remote_addr", "expected_status"),
+    [
+        ("192.0.2.7", 200),
+        ("192.0.2.8", 403),
+        ("2001:db8::1", 200),
+        ("fd00::ffff:ffff:ffff:fffe", 200),
+        ("fd01::1", 403),
+        ("not-an-ip", 403),
+    ],
+)
+def test_whitelist_matches_client_by_address(client, remote_addr, expected_status):
+    app.config["OWASP_NETTACKER_CONFIG"]["api_client_whitelisted_ips"] = netaddr.IPSet(
+        ["192.0.2.0/29", "2001:DB8::1", "fd00::/64"]
+    )
+
+    response = client.get(
+        f"/session/check?key={API_KEY}", environ_base={"REMOTE_ADDR": remote_addr}
+    )
+
+    assert response.status_code == expected_status
 
 
 @patch("nettacker.api.engine.logs_to_report_json", return_value=[])
