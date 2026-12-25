@@ -285,7 +285,8 @@ class BaseEngine(ABC):
             sub_step = self.replace_dependent_values(sub_step, temp_event)
 
         action = getattr(self.library(), backup_method)
-        for _i in range(options["retries"]):
+        response = []
+        for _i in range(max(1, options["retries"])):
             try:
                 response = action(**sub_step)
                 break
