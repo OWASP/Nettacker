@@ -1,0 +1,45 @@
+info:
+  name: ollama_version_scan
+  author: Chhailbihari Angira
+  severity: 3
+  description: Fetch Ollama version from target
+  reference: https://github.com/ollama/ollama/blob/main/docs/api.md#version
+  profiles:
+    - scan
+    - http
+    - low_severity
+    - ollama
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/api/version"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 11434
+                - 80
+                - 443
+        response:
+          condition_type: and
+          conditions:
+            status_code:
+              regex: ^200$
+              reverse: false
+            content:
+              regex: '\{"version"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+[^"]*)"\}'
+              reverse: false
+          log: "response_dependent['content']"
