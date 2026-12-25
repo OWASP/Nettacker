@@ -150,10 +150,10 @@ Most popular ports, aligned with Nmap's default port list (1,005):
 57797, 58080, 60020, 60443, 61532, 61900, 62078, 63331, 64623, 64680, 65000, 65129, 65389
 ```
 
-Non-standard default ports used by Nettacker modules (7):
+Non-standard default ports used by Nettacker modules (9):
 
 ```text
-4433, 4502, 4503, 5230, 7860, 17017, 32400
+4433, 4502, 4503, 5230, 7860, 9443, 17017, 30080, 32400
 ```
 
 </details>
@@ -210,6 +210,7 @@ Use `--show-all-modules` for live metadata and check-specific details.
 | `plex_version_scan` | Detects Plex Media Server via its unauthenticated `/identity` endpoint and reports its version. |
 | `pma_scan` | Searches common paths for a phpMyAdmin installation. |
 | `port_scan` | Performs TCP connection checks against the selected ports and fingerprints supported services. |
+| `portainer_version_scan` | Detects Portainer via its public `/api/system/status` endpoint and reports its version. |
 | `prometheus_version_scan` | Detects Prometheus via its unauthenticated `/api/v1/status/buildinfo` endpoint and reports its version. |
 | `smartermail_version_scan` | Detects SmarterMail and extracts version information from its licensing API. |
 | `ssl_expiring_certificate_scan` | Reports TLS certificates that have expired or are approaching expiration. |
