@@ -214,6 +214,16 @@ def create_sarif_report(all_scan_logs):
     return json.dumps(sarif_structure, indent=2)
 
 
+def open_csv_append(path):
+    """Open a CSV file for appending without newline translation.
+
+    csv.DictWriter writes "\r\n" itself. Opened in text mode with the default
+    newline, Windows translates the "\n" again and the file ends up with
+    "\r\r\n", which shows as a blank line between every row.
+    """
+    return Path(path).open("a", newline="", encoding="utf-8")
+
+
 def create_report(options, scan_id):
     """
     sort all events, create log file in HTML/TEXT/JSON and remove old logs
@@ -295,7 +305,7 @@ def create_report(options, scan_id):
 
     elif len(report_path_filename) >= 5 and report_path_filename[-4:] == ".csv":
         keys = all_scan_logs[0].keys()
-        with Path(report_path_filename).open("a") as csvfile:
+        with open_csv_append(report_path_filename) as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=keys)
             writer.writeheader()
             for log_list in all_scan_logs:
@@ -391,7 +401,7 @@ def create_compare_report(options, scan_id):
             compare_report.write(str(json.dumps(compare_results)) + "\n")
     elif len(fullpath) >= 5 and fullpath[-4:] == ".csv":
         keys = compare_results.keys()
-        with Path(fullpath).open("a") as csvfile:
+        with open_csv_append(fullpath) as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=keys)
             if csvfile.tell() == 0:
                 writer.writeheader()
