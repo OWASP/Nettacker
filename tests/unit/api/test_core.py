@@ -45,31 +45,39 @@ def test_mime_types():
     assert mtypes[".html"] == "text/html"
 
 
+@pytest.fixture(autouse=True)
+def check_web_static_dir_restored(monkeypatch):
+    original_web_static_dir = Config.path.web_static_dir
+    yield
+    monkeypatch.undo()
+    assert Config.path.web_static_dir == original_web_static_dir
+
+
 @patch("builtins.open", new_callable=mock_open, read_data="test_data")
-def test_get_file_valid(mock_open):
-    Config.path.web_static_dir = Path.cwd()
+def test_get_file_valid(mock_open, monkeypatch):
+    monkeypatch.setattr(Config.path, "web_static_dir", Path.cwd())
     filename = Config.path.web_static_dir / "test.txt"
     assert get_file(filename) == "test_data"
 
 
 @patch("builtins.open", side_effect=IOError)
-def test_get_file_ioerror(mock_open):
-    Config.path.web_static_dir = Path.cwd()
+def test_get_file_ioerror(mock_open, monkeypatch):
+    monkeypatch.setattr(Config.path, "web_static_dir", Path.cwd())
     filename = Config.path.web_static_dir / "test.txt"
     with pytest.raises(NotFound):
         get_file(filename)
 
 
 @patch("builtins.open", side_effect=ValueError)
-def test_get_file_valueerror(mock_open):
-    Config.path.web_static_dir = Path.cwd()
+def test_get_file_valueerror(mock_open, monkeypatch):
+    monkeypatch.setattr(Config.path, "web_static_dir", Path.cwd())
     filename = Config.path.web_static_dir / "test.txt"
     with pytest.raises(NotFound):
         get_file(filename)
 
 
-def test_get_file_outside_web_static_dir():
-    Config.path.web_static_dir = Path("/safe/dir").resolve()
+def test_get_file_outside_web_static_dir(monkeypatch):
+    monkeypatch.setattr(Config.path, "web_static_dir", Path("/safe/dir").resolve())
     filename = Path("/unauthorized/access.txt").resolve()
     with pytest.raises(NotFound):
         get_file(filename)
