@@ -324,3 +324,27 @@ def test_is_running_with_privileges_posix_non_root(monkeypatch):
     monkeypatch.setattr(common_utils.sys, "platform", "linux")
     monkeypatch.setattr(common_utils.os, "geteuid", lambda: 501, raising=False)
     assert common_utils.is_running_with_privileges() is False
+
+def test_find_repeaters_ignores_none_values():
+    assert common_utils.find_repeaters({"headers": {"X-Test": None}}, "", {}) == {}
+
+def test_find_repeaters_ignores_plain_string_with_fuzzer_text():
+    assert common_utils.find_repeaters({"content": "literal nettacker_fuzzer text"}, "", {}) == {}
+
+def test_find_repeaters_ignores_non_iterable_scalars():
+    import datetime
+
+    assert common_utils.find_repeaters({"date": datetime.date(2026, 12, 22)}, "", {}) == {}
+
+def test_find_repeaters_keeps_lists_and_fuzzer_dicts():
+    arrays = common_utils.find_repeaters({"ports": [80, 443]}, "", {})
+    assert arrays == {"ports/": [80, 443]}
+
+    fuzzer = {"nettacker_fuzzer": {"data": ["a"], "prefix": "", "input_format": "{}", "interceptors": "", "suffix": ""}}
+    arrays = common_utils.find_repeaters({"paths": fuzzer}, "", {})
+    assert arrays == {"paths/": fuzzer}
+
+def test_expand_step_with_plain_string_containing_fuzzer_text():
+    assert common_utils.expand_step({"content": "literal nettacker_fuzzer text"}) == [
+        {"content": "literal nettacker_fuzzer text"}
+    ]
