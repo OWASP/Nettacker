@@ -1,4 +1,5 @@
 import smtplib
+from contextlib import suppress
 
 from nettacker.core.lib.base import BaseEngine, BaseLibrary
 
@@ -8,8 +9,13 @@ class SmtpsLibrary(BaseLibrary):
 
     def brute_force(self, host, port, username, password, timeout):
         connection = self.client(host, port, timeout=timeout)
-        connection.starttls()
-        connection.login(username, password)
+        try:
+            connection.starttls()
+            connection.login(username, password)
+        except Exception:
+            with suppress(Exception):
+                connection.close()
+            raise
         connection.close()
         return {
             "host": host,
