@@ -42,10 +42,14 @@ def start(events):
     d3_structure = {"name": "Starting attack", "children": []}
     # get data for normalised_json
     for target in list(normalisedjson["children"].keys()):
+        target_children = []
         for module_name in list(normalisedjson["children"][target].keys()):
-            for description in normalisedjson["children"][target][module_name]:
-                children_array = [{"name": module_name, "children": [{"name": description}]}]
-                d3_structure["children"].append({"name": target, "children": children_array})
+            module_children = [
+                {"name": description}
+                for description in normalisedjson["children"][target][module_name]
+            ]
+            target_children.append({"name": module_name, "children": module_children})
+        d3_structure["children"].append({"name": target, "children": target_children})
 
     data = (
         open(Config.path.web_static_dir / "report/d3_tree_v1.html")

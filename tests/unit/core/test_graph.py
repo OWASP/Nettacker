@@ -337,3 +337,28 @@ def test_create_report_with_graph_name(
                 }
             ],
         )
+
+def _graph_json(graph_name, events):
+    from nettacker.lib.graph.d3_tree_v1 import engine as d3_tree_v1
+
+    with patch.object(
+        d3_tree_v1, "open", mock_open(read_data="__data_will_locate_here__"), create=True
+    ):
+        with patch.object(d3_tree_v1, "messages", return_value=""):
+            return json.loads(build_graph(graph_name, events))
+
+def test_graph_groups_events_per_target():
+    events = [
+        {"target": "a.test", "module_name": "web", "port": 80, "event": "first"},
+        {"target": "b.test", "module_name": "web", "port": 80, "event": "other host"},
+        {"target": "a.test", "module_name": "tls", "port": 443, "event": "other module"},
+        {"target": "a.test", "module_name": "web", "port": 8080, "event": "last"},
+    ]
+    for graph_name in ("d3_tree_v1_graph", "d3_tree_v2_graph"):
+        graph = _graph_json(graph_name, events)
+        targets = {node["name"]: node["children"] for node in graph["children"]}
+        assert list(targets) == ["a.test", "b.test"]
+        assert [module["name"] for module in targets["a.test"]] == ["web", "tls"]
+        assert len(targets["a.test"][0]["children"]) == 2
+        assert len(targets["a.test"][1]["children"]) == 1
+        assert len(targets["b.test"]) == 1
