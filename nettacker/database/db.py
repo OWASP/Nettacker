@@ -7,7 +7,7 @@ try:
 except ImportError:
     apsw = None
 
-from sqlalchemy import create_engine
+from sqlalchemy import String, cast, create_engine
 from sqlalchemy.orm import sessionmaker
 
 from nettacker import logger
@@ -1108,7 +1108,7 @@ def search_logs(page, query):
                 session.query(HostsLog)
                 .filter(
                     (HostsLog.target.like("%" + str(query) + "%"))
-                    | (HostsLog.date.like("%" + str(query) + "%"))
+                    | (cast(HostsLog.date, String).like("%" + str(query) + "%"))
                     | (HostsLog.module_name.like("%" + str(query) + "%"))
                     | (HostsLog.port.like("%" + str(query) + "%"))
                     | (HostsLog.event.like("%" + str(query) + "%"))
