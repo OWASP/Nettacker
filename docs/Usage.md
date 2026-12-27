@@ -316,7 +316,7 @@ http://owasp.org
 https://owasp.org
 ```
 
-- Targets can be read from a list by using the `-l` or `--target-list` command or you can split them with a comma if you don't want to use a text list.
+- Targets can be read from a list by using the `-l` or `--targets-list` command or you can split them with a comma if you don't want to use a text list.
 
 ```
 python nettacker.py -i 192.168.1.1,192.168.1.2-192.168.1.10,127.0.0.1,owasp.org,192.168.2.1/24 -m port_scan -g 20-100 -t 10
@@ -328,7 +328,7 @@ python nettacker.py -l targets.txt -m all -t 100 -d -u root -p 12345,432123 -X 8
 
 ```
 python nettacker.py -i 192.168.1.1/24 -m port_scan -t 10 -M 35 -g 20-100 --graph d3_tree_v2_graph -o result.html
-python nettacker.py -i 192.168.1.1/24 -m port_scan -t 10 -M 35 -g 20-100 -o file.html --graph jit_circle_v1_graph
+python nettacker.py -i 192.168.1.1/24 -m port_scan -t 10 -M 35 -g 20-100 -o file.html --graph d3_tree_v1_graph
 python nettacker.py -i 192.168.1.1/24 -m all -t 10 -M 35 -g 20-100 -o result.json -u root,user -P passwords.txt
 python nettacker.py -i 192.168.1.1/24 -m all -x ssh_brute -t 10 -M 35 -g 20-100 -o file.txt -U users.txt -P passwords.txt -T 3 -w 2
 ```
@@ -625,13 +625,10 @@ def nettacker_api_config():
   --api-debug-mode      API debug mode
   --api-access-key API_ACCESS_KEY
                         API access key
-  --api-client-white-list
-                        just allow white list hosts to connect to the API
-  --api-client-white-list-ips API_CLIENT_WHITE_LIST_IPS
+  --api-client-whitelisted-ips API_CLIENT_WHITELISTED_IPS
                         define white list hosts, separate with , (examples:
                         127.0.0.1, 192.168.0.1/24, 10.0.0.1-10.0.0.255)
-  --api-access-log      generate API access log
-  --api-access-log-filename API_ACCESS_LOG_FILENAME
+  --api-access-log API_ACCESS_LOG
                         API access log filename
   --api-cert API_CERT   API CERTIFICATE
   --api-cert-key API_CERT_KEY
@@ -644,14 +641,11 @@ def nettacker_api_config():
 ```
 python nettacker.py --start-api --api-cert ~/cert.crt --api-cert-key ~/key.pem
 python nettacker.py --start-api --api-access-key mysecretkey
-python nettacker.py --start-api --api-client-white-list
-python nettacker.py --start-api --api-client-white-list --api-client-white-list-ips 127.0.0.1,192.168.0.1/24,10.0.0.1-10.0.0.255
-python nettacker.py --start-api --api-access-log
-python nettacker.py --start-api --api-access-log --api-access-log-filename log.txt
-python nettacker.py --start-api --api-access-key mysecretkey --api-client-white-list --api-access-log
-python nettacker.py --start-api --api-access-key mysecretkey --api-client-white-list --api-access-log
+python nettacker.py --start-api --api-client-whitelisted-ips 127.0.0.1,192.168.0.1/24,10.0.0.1-10.0.0.255
+python nettacker.py --start-api --api-access-log log.txt
+python nettacker.py --start-api --api-access-key mysecretkey --api-client-whitelisted-ips 127.0.0.1 --api-access-log log.txt
 python nettacker.py --start-api --api-access-key mysecretkey --api-host 192.168.1.2 --api-port 80
-python nettacker.py --start-api --api-access-log --api-port 8080 --api-debug-mode
+python nettacker.py --start-api --api-access-log log.txt --api-port 8080 --api-debug-mode
 ```
 
 - For further information on how to use the RESTful API please visit the [API page](https://github.com/zdresearch/OWASP-Nettacker/wiki/API).
