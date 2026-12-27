@@ -90,22 +90,25 @@ class Module:
             self.discovered_services = copy.deepcopy(services)
             index_payload = 0
             for payload in copy.deepcopy(self.module_content["payloads"]):
+                library = payload["library"]
                 if (
-                    payload["library"] not in self.discovered_services
-                    and payload["library"] in self.service_discovery_signatures
+                    library not in self.discovered_services
+                    and library in self.service_discovery_signatures
                 ):
                     del self.module_content["payloads"][index_payload]
                     index_payload -= 1
-                else:
+                elif library in self.discovered_services:
                     index_step = 0
                     for step in copy.deepcopy(
                         self.module_content["payloads"][index_payload]["steps"]
                     ):
                         step = TemplateLoader.parse(
-                            step, {"port": self.discovered_services[payload["library"]]}
+                            step, {"port": self.discovered_services[library]}
                         )
                         self.module_content["payloads"][index_payload]["steps"][index_step] = step
                         index_step += 1
+                # Libraries that port_scan cannot discover have no known port to
+                # substitute, so their payloads are kept unchanged.
                 index_payload += 1
 
     def generate_loops(self):
