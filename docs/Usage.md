@@ -8,7 +8,7 @@
 - [Database](#database)
   - [SQLite configuration](#sqlite-configuration)
   - [MySQL configuration](#mysql-configuration)
-- [Maltego Transforms](#maltego-transforms)
+  - [Postgres Configuration](#postgres-configuration)
 
 By using the `--help`/`-h` switch you can read the help menu in the CLI:
 `python3 nettacker.py --help`
@@ -155,10 +155,10 @@ Please read license and agreements https://github.com/OWASP/Nettacker%
 
 ## Language Selection
 
-You can choose from 21 languages when using Nettacker. Use the language flag:
+You can choose from 24 languages when using Nettacker. Use the language flag:
 `$ nettacker -L fa`
 
-The `-L` is the language flag and in this case sets the output language to Farsi, indicated by the `fa`. Farsi and 20 other languages are available, as listed in the command line help: `el`, `fr`, `en`, `nl`, `ps`, `tr`, `de`, `ko`, `it`, `ja`, `fa`, `hy`, `ar`, `zh-cn`, `vi`, `ru`, `hi`, `ur`, `id`, `es`, `iw`.
+The `-L` is the language flag and in this case sets the output language to Farsi, indicated by the `fa`. Farsi and 23 other languages are available, as listed in the command line help: `el`, `fr`, `en`, `nl`, `ps`, `tr`, `de`, `ko`, `it`, `ja`, `fa`, `hy`, `ar`, `zh-cn`, `vi`, `ru`, `hi`, `ur`, `id`, `es`, `iw`, `bn`, `pt-br`, `uz`.
 
 - Your CLI must support Unicode to make use of multiple languages. Search the web for "How to use Farsi on cmd/terminal."
 - You can fix Persian (Farsi) and other Unicode languages RTL and Chars with [bicon](https://www.google.com/search?q=Persian+support+with+bicon&oq=Persian+support+with+bicon&aqs=chrome..69i57.178j0j7&sourceid=chrome&ie=UTF-8) in terminal/windows bash.
