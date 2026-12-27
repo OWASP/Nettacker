@@ -40,7 +40,7 @@ payloads:
           log: "response_dependent['url']"
           conditions:
             content:
-              regex: Stable\stag:\s(\d+\.\d+\.\d+)
+              regex: (?i)stable tag:[ \t]*(\S+)
               reverse: false
             status_code:
               regex: "200"
