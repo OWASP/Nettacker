@@ -220,8 +220,8 @@ def find_repeaters(sub_content, root, arrays):
             temporary_content[key], _root, arrays = find_repeaters(sub_content[key], root, arrays)
         sub_content = copy.deepcopy(temporary_content)
         root = original_root
-    if (not isinstance(sub_content, (bool, int, float))) and (
-        isinstance(sub_content, list) or "nettacker_fuzzer" in sub_content
+    if isinstance(sub_content, list) or (
+        isinstance(sub_content, dict) and "nettacker_fuzzer" in sub_content
     ):
         arrays[root] = sub_content
 
