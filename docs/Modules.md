@@ -203,6 +203,7 @@ Use `--show-all-modules` for live metadata and check-specific details.
 | `ivanti_ics_lastpatcheddate_scan` | Detects Ivanti Connect Secure (ICS) and estimates its last patched date from published assets. |
 | `ivanti_vtm_version_scan` | Detects an Ivanti Virtual Traffic Manager (vTM) appliance and reports its version. |
 | `jenkins_version_scan` | Detects a Jenkins automation server and reports its version. |
+| `keycloak_version_scan` | Detects a Keycloak identity server through its unauthenticated OpenID Connect discovery endpoint. Keycloak intentionally does not expose version information to unauthenticated requests, so this module reports presence only. |
 | `joomla_template_scan` | Identifies templates installed on a Joomla site. |
 | `joomla_user_enum_scan` | Attempts to enumerate Joomla users through publicly available responses. |
 | `joomla_version_scan` | Identifies a Joomla installation and reports its version. |
