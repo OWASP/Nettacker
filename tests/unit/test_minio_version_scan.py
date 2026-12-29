@@ -129,8 +129,12 @@ def test_matches_minio_release_header(header_regex):
     assert header_regex.search(MINIO_SERVER_HEADER)
 
 
-def test_does_not_match_minio_console_header(header_regex):
-    assert not header_regex.search(MINIO_CONSOLE_HEADER)
+def test_matches_bare_minio_header(header_regex):
+    assert header_regex.search("MinIO")
+
+
+def test_matches_minio_console_header(header_regex):
+    assert header_regex.search(MINIO_CONSOLE_HEADER)
 
 
 def test_does_not_match_nginx_proxy(header_regex):
@@ -183,16 +187,40 @@ def test_full_matcher_logs_url_and_server_version(step):
     assert "response dependent error" not in result["log"]
 
 
-def test_full_matcher_rejects_console_header(step):
+def test_full_matcher_logs_console_header(step):
+    url = "https://minio.example.com:9001/minio/health/live"
     response = {
         "reason": "",
-        "url": "https://minio.example.com:9001/minio/health/live",
+        "url": url,
         "status_code": "200",
         "content": "",
         "headers": {"Server": MINIO_CONSOLE_HEADER},
         "responsetime": 0.05,
     }
-    assert not _run_full_matcher(step, response)
+    result = _run_full_matcher(step, response)
+    assert result, "expected the step to match a MinIO Console response"
+    assert "log" in result
+    assert url in result["log"]
+    assert "MinIO Console" in result["log"]
+    assert "response dependent error" not in result["log"]
+
+
+def test_full_matcher_logs_bare_minio_header(step):
+    url = "https://minio.example.com:9000/minio/health/live"
+    response = {
+        "reason": "",
+        "url": url,
+        "status_code": "200",
+        "content": "",
+        "headers": {"Server": "MinIO"},
+        "responsetime": 0.05,
+    }
+    result = _run_full_matcher(step, response)
+    assert result, "expected the step to match a bare MinIO header"
+    assert "log" in result
+    assert url in result["log"]
+    assert "MinIO" in result["log"]
+    assert "response dependent error" not in result["log"]
 
 
 def test_full_matcher_rejects_nginx(step):
