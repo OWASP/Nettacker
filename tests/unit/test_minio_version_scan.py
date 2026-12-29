@@ -105,7 +105,7 @@ def test_conditions_require_200_and_minio_server_header(step):
     assert conditions["headers"]["Server"]["reverse"] is False
     assert conditions["url"]["regex"] == ".*"
     assert conditions["url"]["reverse"] is False
-    assert step["response"]["log"] == "response_dependent['url']"
+    assert step["response"]["log"] == "response_dependent['headers']['Server']"
 
 
 def test_module_loads_through_template_engine():
@@ -125,8 +125,8 @@ def test_matches_minio_release_header(header_regex):
     assert header_regex.search(MINIO_SERVER_HEADER)
 
 
-def test_matches_minio_console_header(header_regex):
-    assert header_regex.search(MINIO_CONSOLE_HEADER)
+def test_does_not_match_minio_console_header(header_regex):
+    assert not header_regex.search(MINIO_CONSOLE_HEADER)
 
 
 def test_does_not_match_nginx(header_regex):
@@ -157,7 +157,7 @@ def _run_full_matcher(step, response):
     return response_conditions_matched(sub_step, response)
 
 
-def test_full_matcher_logs_detected_url(step):
+def test_full_matcher_logs_server_version(step):
     url = "https://minio.example.com:9000/minio/health/live"
     response = {
         "reason": "",
@@ -170,8 +170,20 @@ def test_full_matcher_logs_detected_url(step):
     result = _run_full_matcher(step, response)
     assert result, "expected the step to match a MinIO health-live response"
     assert "log" in result
-    assert url in result["log"]
+    assert "MinIO/RELEASE" in result["log"]
     assert "response dependent error" not in result["log"]
+
+
+def test_full_matcher_rejects_console_header(step):
+    response = {
+        "reason": "",
+        "url": "https://minio.example.com:9001/minio/health/live",
+        "status_code": "200",
+        "content": "",
+        "headers": {"Server": MINIO_CONSOLE_HEADER},
+        "responsetime": 0.05,
+    }
+    assert not _run_full_matcher(step, response)
 
 
 def test_full_matcher_rejects_nginx(step):
