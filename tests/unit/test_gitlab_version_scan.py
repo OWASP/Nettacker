@@ -278,3 +278,15 @@ def test_full_matcher_rejects_404(step):
         "responsetime": 0.1,
     }
     assert not _run_full_matcher(step, response)
+
+
+def test_full_matcher_rejects_404_with_gitlab_body(step):
+    response = {
+        "reason": "",
+        "url": "https://gitlab.example.com/help",
+        "status_code": "404",
+        "content": GITLAB_CE_HELP,
+        "headers": {},
+        "responsetime": 0.1,
+    }
+    assert not _run_full_matcher(step, response)
