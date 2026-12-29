@@ -9,11 +9,20 @@ import yaml
 
 from nettacker.config import Config
 from nettacker.core.messages import messages as _
-from nettacker.core.utils.common import merge_logs_to_list, remove_sensitive_header_keys
+from nettacker.core.utils.common import (
+    extract_port_from_url,
+    merge_logs_to_list,
+    remove_sensitive_header_keys,
+)
 from nettacker.database.db import find_temp_events, submit_logs_to_db, submit_temp_logs_to_db
 from nettacker.logger import TerminalCodes, get_logger
 
 log = get_logger()
+
+# Bounds how long a dependent step waits for its producer step's temp event
+# before giving up, so a producer that never fires (failed request, lost
+# retry, etc.) can't leave the dependent step's thread waiting forever.
+DEPENDENT_EVENT_WAIT_TIMEOUT = 30
 
 
 class BaseLibrary(ABC):
@@ -46,13 +55,24 @@ class BaseEngine(ABC):
                     filter_index += 1
             return content
 
-    def get_dependent_results_from_database(self, target, module_name, scan_id, event_names):
+    def get_dependent_results_from_database(
+        self, target, module_name, scan_id, event_names, port=None
+    ):
         events = []
         for event_name in event_names.split(","):
+            deadline = time.monotonic() + DEPENDENT_EVENT_WAIT_TIMEOUT
             while True:
-                event = find_temp_events(target, module_name, scan_id, event_name)
+                event = find_temp_events(target, module_name, scan_id, event_name, port=port)
                 if event:
                     events.append(json.loads(event)["response"]["conditions_results"])
+                    break
+                if time.monotonic() >= deadline:
+                    log.warn(
+                        _("dependent_event_wait_timeout").format(
+                            event_name, module_name, target, DEPENDENT_EVENT_WAIT_TIMEOUT
+                        )
+                    )
+                    events.append({})
                     break
                 time.sleep(0.1)
         return events
@@ -130,7 +150,10 @@ class BaseEngine(ABC):
                     "module_name": module_name,
                     "scan_id": scan_id,
                     "event_name": event["response"]["save_to_temp_events_only"],
-                    "port": event.get("ports", ""),
+                    "port": event.get("ports")
+                    or event.get("port")
+                    or extract_port_from_url(event.get("url"))
+                    or "",
                     "event": event,
                     "data": response,
                 }
@@ -161,13 +184,8 @@ class BaseEngine(ABC):
                     "scan_id": scan_id,
                     "port": event.get("ports")
                     or event.get("port")
-                    or (
-                        event.get("url").split(":")[2].split("/")[0]
-                        if isinstance(event.get("url"), str)
-                        and len(event.get("url").split(":")) >= 3
-                        and event.get("url").split(":")[2].split("/")[0].isdigit()
-                        else ""
-                    ),
+                    or extract_port_from_url(event.get("url"))
+                    or "",
                     "event": " ".join(yaml.dump(event_request_keys).split())
                     + " conditions: "
                     + " ".join(yaml.dump(event["response"]["conditions_results"]).split()),
@@ -280,7 +298,11 @@ class BaseEngine(ABC):
 
         if "dependent_on_temp_event" in backup_response:
             temp_event = self.get_dependent_results_from_database(
-                target, module_name, scan_id, backup_response["dependent_on_temp_event"]
+                target,
+                module_name,
+                scan_id,
+                backup_response["dependent_on_temp_event"],
+                port=sub_step.get("port"),
             )
             sub_step = self.replace_dependent_values(sub_step, temp_event)
 

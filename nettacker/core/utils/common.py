@@ -32,6 +32,27 @@ def replace_dependent_response(log, response_dependent):
         return log
 
 
+def extract_port_from_url(url):
+    """Pull the port out of a resolved request URL (e.g. "http://1.2.3.4:8080/x").
+
+    Mirrors the parsing already used for the submit_logs_to_db port fallback,
+    as a single shared helper instead of duplicating the split/isdigit logic.
+
+    Args:
+        url: a fully-resolved URL string, or any other value (falsy / not a str).
+
+    Returns:
+        the port as a str if one could be parsed, otherwise None.
+    """
+    if not isinstance(url, str):
+        return None
+    parts = url.split(":")
+    if len(parts) < 3:
+        return None
+    candidate = parts[2].split("/")[0]
+    return candidate if candidate.isdigit() else None
+
+
 def merge_logs_to_list(result, log_list=None):
     """Recursively extract all 'log' values from a nested dict into a flat deduplicated list.
 
