@@ -2,7 +2,7 @@ info:
   name: minio_version_scan
   author: Akshat Saxena
   severity: 3
-  description: "MinIO object-storage version scan: identifies MinIO deployments via the unauthenticated health endpoint and reports the server version from the response header. Helps security teams inventory exposed MinIO instances for patch tracking and hardening."
+  description: "MinIO object-storage version scan: identifies MinIO deployments and reports the server version. Helps security teams inventory exposed MinIO instances for patch tracking and hardening."
   reference:
     - https://min.io/
     - https://min.io/docs/minio/linux/operations/monitoring/healthcheck-probe.html
