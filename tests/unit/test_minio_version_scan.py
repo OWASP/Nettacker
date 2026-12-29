@@ -23,11 +23,7 @@ from nettacker.core.lib.http import response_conditions_matched
 from nettacker.core.template import TemplateLoader
 
 MODULE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "nettacker"
-    / "modules"
-    / "scan"
-    / "minio_version.yaml"
+    Path(__file__).resolve().parents[2] / "nettacker" / "modules" / "scan" / "minio_version.yaml"
 )
 
 TEMPLATE_INPUTS = {
@@ -70,9 +66,7 @@ def step(module):
 def header_regex():
     content = TemplateLoader("minio_version_scan", TEMPLATE_INPUTS).load()
     return re.compile(
-        content["payloads"][0]["steps"][0]["response"]["conditions"]["headers"][
-            "Server"
-        ]["regex"]
+        content["payloads"][0]["steps"][0]["response"]["conditions"]["headers"]["Server"]["regex"]
     )
 
 
@@ -116,9 +110,9 @@ def test_conditions_require_200_and_minio_server_header(step):
 
 def test_module_loads_through_template_engine():
     content = TemplateLoader("minio_version_scan", TEMPLATE_INPUTS).load()
-    regex = content["payloads"][0]["steps"][0]["response"]["conditions"]["headers"][
-        "Server"
-    ]["regex"]
+    regex = content["payloads"][0]["steps"][0]["response"]["conditions"]["headers"]["Server"][
+        "regex"
+    ]
     assert re.compile(regex).search(MINIO_SERVER_HEADER)
 
 
