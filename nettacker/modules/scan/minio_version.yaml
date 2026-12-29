@@ -1,0 +1,52 @@
+info:
+  name: minio_version_scan
+  author: Akshat Saxena
+  severity: 3
+  description: "MinIO object-storage version scan: identifies MinIO deployments via the unauthenticated health endpoint and reports the server version from the response header. Helps security teams inventory exposed MinIO instances for patch tracking and hardening."
+  reference:
+    - https://min.io/
+    - https://min.io/docs/minio/linux/operations/monitoring/healthcheck-probe.html
+  profiles:
+    - scan
+    - http
+    - minio
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/minio/health/live"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+                - 9000
+                - 9001
+        response:
+          condition_type: and
+          conditions:
+            url:
+              regex: .*
+              reverse: false
+            status_code:
+              regex: "200"
+              reverse: false
+            headers:
+              Server:
+                regex: "MinIO.*"
+                reverse: false
+          log: "response_dependent['url']"
