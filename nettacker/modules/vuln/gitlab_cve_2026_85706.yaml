@@ -85,6 +85,9 @@ payloads:
             content:
               regex: "local file not present"
               reverse: false
+            url:
+              regex: "/api/v4/projects/\\d+/repository/commits\\.json"
+              reverse: false
 
   - library: http
     steps:
@@ -144,4 +147,7 @@ payloads:
               reverse: false
             content:
               regex: "local file not present"
+              reverse: false
+            url:
+              regex: "/api/v4/projects/\\d+/repository/commits\\.json"
               reverse: false

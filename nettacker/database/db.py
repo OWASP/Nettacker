@@ -404,7 +404,7 @@ def submit_temp_logs_to_db(log):
         return False
 
 
-def find_temp_events(target, module_name, scan_id, event_name):
+def find_temp_events(target, module_name, scan_id, event_name, port=None):
     """
     select all events by scan_unique id, target, module_name
 
@@ -413,6 +413,11 @@ def find_temp_events(target, module_name, scan_id, event_name):
         module_name: module name
         scan_id: unique scan identifier
         event_name: event_name
+        port: when given, also restrict the match to this port (JSON-encoded the
+            same way submit_temp_logs_to_db stores it), so a multi-port scan
+            (e.g. -g 80,8080) can't hand one port's producer event to another
+            port's dependent step. None preserves the previous, port-blind
+            lookup for callers that don't have a port to disambiguate with.
 
     Returns:
         an array with JSON events or an empty array
@@ -421,15 +426,17 @@ def find_temp_events(target, module_name, scan_id, event_name):
     if isinstance(session, tuple):
         connection, cursor = session
         try:
-            cursor.execute(
-                """
+            query = """
                 SELECT event
                 FROM temp_events
                 WHERE target = ? AND module_name = ? AND scan_unique_id = ? AND event_name = ?
-                LIMIT 1
-            """,
-                (target, module_name, scan_id, event_name),
-            )
+            """
+            params = (target, module_name, scan_id, event_name)
+            if port is not None:
+                query += " AND port = ?"
+                params += (json.dumps(port),)
+            query += " LIMIT 1"
+            cursor.execute(query, params)
 
             row = cursor.fetchone()
             if row:
@@ -445,16 +452,15 @@ def find_temp_events(target, module_name, scan_id, event_name):
             except Exception:
                 pass
     else:
-        result = (
-            session.query(TempEvents)
-            .filter(
-                TempEvents.target == target,
-                TempEvents.module_name == module_name,
-                TempEvents.scan_unique_id == scan_id,
-                TempEvents.event_name == event_name,
-            )
-            .first()
-        )
+        filters = [
+            TempEvents.target == target,
+            TempEvents.module_name == module_name,
+            TempEvents.scan_unique_id == scan_id,
+            TempEvents.event_name == event_name,
+        ]
+        if port is not None:
+            filters.append(TempEvents.port == json.dumps(port))
+        result = session.query(TempEvents).filter(*filters).first()
 
         return result.event if result else []
 

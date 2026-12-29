@@ -759,6 +759,75 @@ class TestDatabase:
         assert called_params == ("192.168.1.1", "port_scan", "scan_123", "event_1")
         assert result == '{"test": "data"}'
 
+    @patch("nettacker.database.db.create_connection")
+    def test_find_temp_events_sqlite_with_port_filters_query(self, mock_create_conn):
+        """Giving a port adds an AND port = ? clause, keyed off the same
+        JSON-encoded form submit_temp_logs_to_db stores it in, so a multi-port
+        scan can't hand one port's producer event to another port's dependent
+        step."""
+        mock_connection = Mock()
+        mock_cursor = Mock()
+        mock_create_conn.return_value = (mock_connection, mock_cursor)
+        mock_cursor.fetchone.return_value = ('{"port": 8080}',)
+
+        result = find_temp_events("192.168.1.1", "port_scan", "scan_123", "event_1", port=8080)
+
+        called_query, called_params = mock_cursor.execute.call_args[0]
+        assert "AND port = ?" in called_query
+        assert called_params == ("192.168.1.1", "port_scan", "scan_123", "event_1", "8080")
+        assert result == '{"port": 8080}'
+
+    @patch("nettacker.database.db.create_connection")
+    def test_find_temp_events_sqlite_without_port_matches_old_query(self, mock_create_conn):
+        """port=None (the default) must reproduce the exact pre-existing query/params,
+        so every caller that doesn't have a port to disambiguate with keeps working
+        unchanged."""
+        mock_connection = Mock()
+        mock_cursor = Mock()
+        mock_create_conn.return_value = (mock_connection, mock_cursor)
+        mock_cursor.fetchone.return_value = ('{"test": "data"}',)
+
+        find_temp_events("192.168.1.1", "port_scan", "scan_123", "event_1")
+
+        called_query, called_params = mock_cursor.execute.call_args[0]
+        assert "port" not in called_query
+        assert called_params == ("192.168.1.1", "port_scan", "scan_123", "event_1")
+
+    @patch("nettacker.database.db.create_connection")
+    def test_sqlalchemy_lookup_with_port_adds_filter(self, mock_create_conn):
+        """Same disambiguation for the SQLAlchemy ORM branch: a port argument
+        appends one more filter expression (TempEvents.port == json.dumps(port))."""
+        mock_session = MagicMock()
+        query_mock = MagicMock()
+        filter_mock = MagicMock()
+        fake_result = MagicMock()
+        fake_result.event = {"foo": "bar"}
+        mock_session.query.return_value = query_mock
+        query_mock.filter.return_value = filter_mock
+        filter_mock.first.return_value = fake_result
+        mock_create_conn.return_value = mock_session
+
+        result = find_temp_events(self.target, self.module, self.scan_id, self.event_name, port=80)
+
+        assert result == {"foo": "bar"}
+        assert len(query_mock.filter.call_args[0]) == 5
+
+    @patch("nettacker.database.db.create_connection")
+    def test_sqlalchemy_lookup_without_port_matches_old_filter_count(self, mock_create_conn):
+        mock_session = MagicMock()
+        query_mock = MagicMock()
+        filter_mock = MagicMock()
+        fake_result = MagicMock()
+        fake_result.event = {"foo": "bar"}
+        mock_session.query.return_value = query_mock
+        query_mock.filter.return_value = filter_mock
+        filter_mock.first.return_value = fake_result
+        mock_create_conn.return_value = mock_session
+
+        find_temp_events(self.target, self.module, self.scan_id, self.event_name)
+
+        assert len(query_mock.filter.call_args[0]) == 4
+
     # -------------------------------------------------------
     #               tests for find_events
     # -------------------------------------------------------

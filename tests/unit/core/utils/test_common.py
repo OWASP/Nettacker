@@ -324,3 +324,21 @@ def test_is_running_with_privileges_posix_non_root(monkeypatch):
     monkeypatch.setattr(common_utils.sys, "platform", "linux")
     monkeypatch.setattr(common_utils.os, "geteuid", lambda: 501, raising=False)
     assert common_utils.is_running_with_privileges() is False
+
+
+def test_extract_port_from_url_parses_http_and_https():
+    assert common_utils.extract_port_from_url("http://1.2.3.4:8080/x") == "8080"
+    assert common_utils.extract_port_from_url("https://example.com:443/api/v4/projects") == "443"
+
+
+def test_extract_port_from_url_no_explicit_port():
+    assert common_utils.extract_port_from_url("http://example.com/x") is None
+
+
+def test_extract_port_from_url_non_numeric_segment():
+    assert common_utils.extract_port_from_url("http://example.com:abc/x") is None
+
+
+def test_extract_port_from_url_non_string_input():
+    assert common_utils.extract_port_from_url(None) is None
+    assert common_utils.extract_port_from_url(42) is None

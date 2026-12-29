@@ -11,6 +11,7 @@ import aiohttp
 
 from nettacker.core.lib.base import BaseEngine
 from nettacker.core.utils.common import (
+    extract_port_from_url,
     get_http_header_key,
     get_http_header_value,
     replace_dependent_response,
@@ -235,6 +236,7 @@ class HttpEngine(BaseEngine):
                 module_name,
                 scan_id,
                 backup_response["dependent_on_temp_event"],
+                port=extract_port_from_url(sub_step.get("url")),
             )
             sub_step = self.replace_dependent_values(sub_step, temp_event)
         backup_response = copy.deepcopy(sub_step["response"])
