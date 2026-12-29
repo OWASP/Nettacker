@@ -1,0 +1,54 @@
+info:
+  name: gitlab_version_scan
+  author: Akshat Saxena
+  severity: 3
+  description: "GitLab version scan: identifies GitLab instances and reports the installed version. Helps security teams inventory exposed GitLab deployments for patch tracking and hardening."
+  reference:
+    - https://about.gitlab.com/
+    - https://docs.gitlab.com/ee/update/
+  profiles:
+    - scan
+    - http
+    - gitlab
+    - info_severity
+
+payloads:
+  - library: http
+    steps:
+      - method: get
+        timeout: 3
+        headers:
+          User-Agent: "{user_agent}"
+        allow_redirects: false
+        ssl: false
+        url:
+          nettacker_fuzzer:
+            input_format: "{{schema}}://{target}:{{ports}}/{{paths}}"
+            prefix: ""
+            suffix: ""
+            interceptors:
+            data:
+              paths:
+                - "help"
+                - "users/sign_in"
+              schema:
+                - "http"
+                - "https"
+              ports:
+                - 80
+                - 443
+                - 8080
+                - 8443
+        response:
+          condition_type: and
+          conditions:
+            url:
+              regex: .*
+              reverse: false
+            status_code:
+              regex: "200|302"
+              reverse: false
+            content:
+              regex: 'GitLab\s+(?:Community|Enterprise)\s+Edition\s+(\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
+              reverse: false
+          log: "response_dependent['content']"
