@@ -41,6 +41,7 @@ TEMPLATE_INPUTS = {
 
 MINIO_SERVER_HEADER = "MinIO/RELEASE.2024-11-07T00-52-20Z"
 MINIO_CONSOLE_HEADER = "MinIO Console"
+NGINX_PROXY_HEADER = "nginx (proxy to MinIO/RELEASE.1.0)"
 NGINX_SERVER_HEADER = "nginx/1.25.3"
 APACHE_SERVER_HEADER = "Apache/2.4.58 (Ubuntu)"
 CADDY_SERVER_HEADER = "Caddy"
@@ -105,7 +106,10 @@ def test_conditions_require_200_and_minio_server_header(step):
     assert conditions["headers"]["Server"]["reverse"] is False
     assert conditions["url"]["regex"] == ".*"
     assert conditions["url"]["reverse"] is False
-    assert step["response"]["log"] == "response_dependent['headers']['Server']"
+    assert (
+        step["response"]["log"]
+        == "response_dependent['url'] - response_dependent['headers']['Server']"
+    )
 
 
 def test_module_loads_through_template_engine():
@@ -127,6 +131,10 @@ def test_matches_minio_release_header(header_regex):
 
 def test_does_not_match_minio_console_header(header_regex):
     assert not header_regex.search(MINIO_CONSOLE_HEADER)
+
+
+def test_does_not_match_nginx_proxy(header_regex):
+    assert not header_regex.search(NGINX_PROXY_HEADER)
 
 
 def test_does_not_match_nginx(header_regex):
@@ -157,7 +165,7 @@ def _run_full_matcher(step, response):
     return response_conditions_matched(sub_step, response)
 
 
-def test_full_matcher_logs_server_version(step):
+def test_full_matcher_logs_url_and_server_version(step):
     url = "https://minio.example.com:9000/minio/health/live"
     response = {
         "reason": "",
@@ -170,6 +178,7 @@ def test_full_matcher_logs_server_version(step):
     result = _run_full_matcher(step, response)
     assert result, "expected the step to match a MinIO health-live response"
     assert "log" in result
+    assert url in result["log"]
     assert "MinIO/RELEASE" in result["log"]
     assert "response dependent error" not in result["log"]
 

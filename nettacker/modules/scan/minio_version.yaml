@@ -47,6 +47,6 @@ payloads:
               reverse: false
             headers:
               Server:
-                regex: "MinIO/RELEASE\\."
+                regex: "^MinIO/RELEASE\\."
                 reverse: false
-          log: "response_dependent['headers']['Server']"
+          log: "response_dependent['url'] - response_dependent['headers']['Server']"
