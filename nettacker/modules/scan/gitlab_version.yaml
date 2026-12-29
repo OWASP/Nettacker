@@ -49,6 +49,6 @@ payloads:
               regex: "200|302"
               reverse: false
             content:
-              regex: 'GitLab\s+(?:Community|Enterprise)\s+Edition\s+(\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
+              regex: 'GitLab\s+(?:Community|Enterprise)\s+Edition(?:\s+(\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?))?'
               reverse: false
           log: "response_dependent['content']"

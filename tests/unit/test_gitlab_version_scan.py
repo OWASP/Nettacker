@@ -66,6 +66,13 @@ GITLAB_RC_RELEASE = (
     "</body></html>"
 )
 
+GITLAB_NO_VERSION = (
+    '<html><body><div class="container">'
+    "<h1>GitLab Documentation</h1>"
+    '<div class="footer">GitLab Community Edition</div>'
+    "</body></html>"
+)
+
 GITHUB_PAGE = (
     '<html><body><div class="application-main">'
     '<a class="mr-2" href="/about">GitHub</a>'
@@ -182,6 +189,12 @@ def test_matches_gitlab_rc_release(content_regex):
     assert match.group(1) == "17.4.0-rc42"
 
 
+def test_matches_gitlab_without_version(content_regex):
+    match = content_regex.search(GITLAB_NO_VERSION)
+    assert match
+    assert match.group(1) is None
+
+
 def test_does_not_match_github(content_regex):
     assert not content_regex.search(GITHUB_PAGE)
 
@@ -224,6 +237,22 @@ def test_full_matcher_logs_version(step):
     assert result, "expected the step to match a GitLab help page"
     assert "log" in result
     assert "17.5.0" in result["log"]
+    assert "response dependent error" not in result["log"]
+
+
+def test_full_matcher_detects_gitlab_without_version(step):
+    url = "https://gitlab.example.com/help"
+    response = {
+        "reason": "",
+        "url": url,
+        "status_code": "200",
+        "content": GITLAB_NO_VERSION,
+        "headers": {},
+        "responsetime": 0.1,
+    }
+    result = _run_full_matcher(step, response)
+    assert result, "expected the step to detect GitLab even without a version number"
+    assert "log" in result
     assert "response dependent error" not in result["log"]
 
 
