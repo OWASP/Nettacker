@@ -16,12 +16,14 @@ providers (Auth0, Okta, Google) that do not use Keycloak's ``/realms/`` issuer
 path.
 """
 
+import copy
 import re
 from pathlib import Path
 
 import pytest
 import yaml
 
+from nettacker.core.lib.http import response_conditions_matched
 from nettacker.core.template import TemplateLoader
 
 MODULE_PATH = (
@@ -170,6 +172,13 @@ def test_conditions_are_200_and_issuer_marker(step):
     # Issuer path ".../realms/master" is Keycloak-specific; neither Auth0, Okta
     # nor Google OIDC providers use this path.
     assert "/realms/master" in conditions["content"]["regex"]
+    # A permissive url condition is required so the matched URL is present in
+    # condition_results for the ``response_dependent['url']`` log substitution
+    # (the substitution helper evals a plain dict lookup, which KeyErrors for
+    # any condition that wasn't configured; see nettacker/core/utils/common.py).
+    assert conditions["url"]["regex"] == ".*"
+    assert conditions["url"]["reverse"] is False
+    assert step["response"]["log"] == "response_dependent['url']"
 
 
 def test_module_loads_through_template_engine():
@@ -217,3 +226,68 @@ def test_does_not_match_google(content_regex):
 
 def test_does_not_match_404_body(content_regex):
     assert not content_regex.search(NOT_FOUND_BODY)
+
+
+# ---------------------------------------------------------------------------
+# Full matcher path (includes log substitution)
+# ---------------------------------------------------------------------------
+
+
+def _run_full_matcher(step, response):
+    """Run the shipped step through the real HTTP engine matcher.
+
+    Returns the ``condition_results`` dict the engine would hand to the logger.
+    A truthy dict (plus a ``log`` entry) means the step counted as a match.
+    """
+    sub_step = {
+        "response": {
+            "condition_type": step["response"]["condition_type"],
+            "conditions": copy.deepcopy(step["response"]["conditions"]),
+            "log": step["response"]["log"],
+        }
+    }
+    return response_conditions_matched(sub_step, response)
+
+
+def test_full_matcher_logs_detected_url(step):
+    """Regression for the CodeRabbit finding on the first commit: when the
+    log template references ``response_dependent['url']`` the step must also
+    define a ``url`` condition, otherwise the substitution helper silently
+    falls back to the literal string "response dependent error" and the
+    scan output loses the detected URL.
+    """
+    url = "https://auth.example.com:8443/realms/master/.well-known/openid-configuration"
+    response = {
+        "reason": "",
+        "url": url,
+        "status_code": "200",
+        "content": KEYCLOAK_OIDC_BODY,
+        "headers": {},
+        "responsetime": 0.1,
+    }
+    result = _run_full_matcher(step, response)
+    assert result, "expected the step to match a well-formed Keycloak OIDC response"
+    assert "log" in result, "the step defines a log template; it must reach the result"
+    # The matcher runs ``" ".join(re.findall(url_regex, response_url))`` through
+    # the substitution helper, so the detected URL appears in the log line
+    # (surrounded by harmless padding from the ``.*`` url regex). The regression
+    # this guards against is a missing ``url`` condition, which would make the
+    # helper swallow a KeyError and substitute the literal fallback string
+    # "response dependent error" instead of the URL.
+    assert url in result["log"]
+    assert "response dependent error" not in result["log"]
+
+
+def test_full_matcher_rejects_auth0(step):
+    """End-to-end confirmation that a non-Keycloak OIDC provider does not match
+    even when the url/status gates alone would pass.
+    """
+    response = {
+        "reason": "",
+        "url": "https://example.auth0.com/.well-known/openid-configuration",
+        "status_code": "200",
+        "content": AUTH0_OIDC_BODY,
+        "headers": {},
+        "responsetime": 0.1,
+    }
+    assert not _run_full_matcher(step, response)
